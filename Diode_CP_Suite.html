@@ -293,7 +293,7 @@
     }
     /* ULLD WAT Monitor has 3 cards: WAT Processor | CP DataBase | Plot */
     #page-ulld .wat-controls {
-      grid-template-columns: 1fr auto 1fr;
+      grid-template-columns: 1fr 1fr 1fr;
     }
     .wat-card {
       background: #fff;
@@ -2084,6 +2084,31 @@
       <button id="btnGenerateFTP" class="btn btn-info w-100 mt-1" disabled style="font-weight:600; color:#fff;">
         ⬇ Generate &amp; Download FTP 2nd Mapping Summary
       </button>
+
+      <div class="section-divider"></div>
+
+      <!-- 🔀 Merge Old + New WAT_CP_Summary -->
+      <div class="wat-card-title" style="margin-bottom:8px; margin-top:4px;">🔀 Merge WAT_CP_Summary (Old + New)
+        <span style="font-size:0.7rem;font-weight:400;background:#e2e3ff;color:#3730a3;border:1px solid #a5b4fc;border-radius:4px;padding:1px 7px;margin-left:6px;">Dedup by Lot no. · New wins</span>
+      </div>
+      <div style="font-size:0.78rem;color:#6c757d;margin-bottom:8px;">
+        Import the previous <code>WAT_CP_Summary_yyyymmdd.xlsx</code> and the newly generated one. Rows are combined by <b>Lot no. (column A)</b>; when the same Lot no. exists in both files, the row from the <b>new</b> file replaces the old one.
+      </div>
+
+      <label style="font-size:0.82rem; color:#6c757d; margin-bottom:4px; display:block;">Old WAT_CP_Summary (previous):</label>
+      <input type="file" id="mergeOldCPFile" class="form-control form-control-sm mb-1" accept=".xlsx,.xls">
+      <div id="mergeOldStatus" style="font-size:0.79rem; color:#666; margin-top:2px; margin-bottom:8px;">⏳ Not loaded.</div>
+
+      <label style="font-size:0.82rem; color:#6c757d; margin-bottom:4px; display:block;">New WAT_CP_Summary (just generated):</label>
+      <input type="file" id="mergeNewCPFile" class="form-control form-control-sm mb-1" accept=".xlsx,.xls">
+      <div id="mergeNewStatus" style="font-size:0.79rem; color:#666; margin-top:2px; margin-bottom:10px;">⏳ Not loaded.</div>
+
+      <div id="mergeCPWarning" style="display:none; font-size:0.79rem; border-radius:6px; padding:8px 10px; margin-bottom:10px; border:1px solid;"></div>
+
+      <button id="btnMergeCPSummary" class="btn w-100" disabled style="font-weight:600; color:#fff; background:#4f46e5;">
+        🔀 Merge &amp; Download WAT_CP_Summary_Merged
+      </button>
+      <div id="mergeCPStatus" style="font-size:0.79rem; color:#666; margin-top:6px;"></div>
     </div>
 
     <!-- Plot Card -->
@@ -2305,7 +2330,7 @@
     </div>
 
     <!-- Right sub-block: ULLD_DataBase import -->
-    <div class="wat-card" style="min-width:220px; max-width:280px; flex:0 0 auto;">
+    <div class="wat-card" style="min-width:0;">
       <div class="wat-card-title">🗄 ULLD CP DataBase</div>
 
       <label class="fw-bold mb-1" style="font-size:0.85rem;">Import ULLD_DataBase (XLS / XLSX)</label>
@@ -2331,6 +2356,31 @@
       <button id="ulldBtnClearDb" class="btn btn-outline-danger btn-sm w-100 mt-2" style="display:none;">
         ✕ Clear CP DataBase
       </button>
+
+      <div class="section-divider"></div>
+
+      <!-- 🔀 Merge Old + New ULLD_WAT_CP_Summary -->
+      <div class="wat-card-title" style="margin-bottom:8px; margin-top:4px; font-size:0.88rem;">🔀 Merge ULLD_WAT_CP_Summary
+        <span style="font-size:0.68rem;font-weight:400;background:#e2e3ff;color:#3730a3;border:1px solid #a5b4fc;border-radius:4px;padding:1px 6px;margin-left:4px;">Dedup by Lot_No · New wins</span>
+      </div>
+      <div style="font-size:0.76rem;color:#6c757d;margin-bottom:8px;">
+        Import the previous <code>ULLD_WAT_CP_Summary_yyyymmdd.xlsx</code> and the newly generated one. Rows are combined by <b>Lot_No (column A)</b>; when the same Lot_No exists in both files, the row from the <b>new</b> file replaces the old one.
+      </div>
+
+      <label style="font-size:0.8rem; color:#6c757d; margin-bottom:4px; display:block;">Old ULLD_WAT_CP_Summary (previous):</label>
+      <input type="file" id="ulldMergeOldFile" class="form-control form-control-sm mb-1" accept=".xlsx,.xls">
+      <div id="ulldMergeOldStatus" style="font-size:0.77rem; color:#666; margin-top:2px; margin-bottom:8px;">⏳ Not loaded.</div>
+
+      <label style="font-size:0.8rem; color:#6c757d; margin-bottom:4px; display:block;">New ULLD_WAT_CP_Summary (just generated):</label>
+      <input type="file" id="ulldMergeNewFile" class="form-control form-control-sm mb-1" accept=".xlsx,.xls">
+      <div id="ulldMergeNewStatus" style="font-size:0.77rem; color:#666; margin-top:2px; margin-bottom:10px;">⏳ Not loaded.</div>
+
+      <div id="ulldMergeWarning" style="display:none; font-size:0.77rem; border-radius:6px; padding:8px 10px; margin-bottom:10px; border:1px solid;"></div>
+
+      <button id="ulldBtnMerge" class="btn w-100" disabled style="font-weight:600; color:#fff; background:#4f46e5;">
+        🔀 Merge &amp; Download ULLD_WAT_CP_Summary_Merged
+      </button>
+      <div id="ulldMergeStatus" style="font-size:0.77rem; color:#666; margin-top:6px;"></div>
     </div>
 
     <!-- Right: Plot card -->
@@ -3838,7 +3888,7 @@
 <div class=&quot;modal-overlay hidden&quot; id=&quot;modalOverlay&quot;>
   <div class=&quot;modal&quot;>
     <h3>⚠️ Low Yield Lots Detected</h3>
-    <p>The following lots have Final Yield [With AOI] &amp;lt; <span id=&quot;modalThresholdVal&quot;>60</span>%. Please confirm whether to include them in yield calculations:</p>
+    <p>The following lots have Total Yield [With AOI] &amp;lt; <span id=&quot;modalThresholdVal&quot;>60</span>%. Please confirm whether to include them in yield calculations:</p>
     <table class=&quot;modal-table&quot; id=&quot;lowYieldTable&quot;>
       <thead><tr><th>Lot Num</th><th>Type</th><th>Input (pcs)</th><th>Yield (%)</th><th>Date</th></tr></thead>
       <tbody id=&quot;lowYieldBody&quot;></tbody>
@@ -6009,7 +6059,7 @@ function _renderTabPageHTML(tabIdx, tabData, tabCfg, combined, labels, inputData
   page.innerHTML = `
     <button class=&quot;export-png-btn&quot; onclick=&quot;exportPagePNG('page${tabIdx}','${_cpPngName}')&quot;>📷 Export PNG</button>
     <div class=&quot;stats-row&quot;>
-      <div class=&quot;stat-card&quot;><div class=&quot;stat-label&quot;>Latest Final Yield</div><div class=&quot;stat-value ${yieldClass}&quot;>${latestYield ? latestYield.toFixed(2)+'%' : '-'}</div></div>
+      <div class=&quot;stat-card&quot;><div class=&quot;stat-label&quot;>Latest Total Yield</div><div class=&quot;stat-value ${yieldClass}&quot;>${latestYield ? latestYield.toFixed(2)+'%' : '-'}</div></div>
       <div class=&quot;stat-card&quot;><div class=&quot;stat-label&quot;>Latest Initial CP Yield</div><div class=&quot;stat-value&quot;>${latestInitYield != null ? latestInitYield.toFixed(2)+'%' : '-'}</div></div>
       <div class=&quot;stat-card&quot;><div class=&quot;stat-label&quot;>2026 Target</div><div class=&quot;stat-value&quot;>${tabCfg.target}%</div></div>
       <div class=&quot;stat-card&quot;><div class=&quot;stat-label&quot;>Period Avg Yield</div><div class=&quot;stat-value ${avgYield >= tabCfg.target ? 'good':'warn'}&quot;>${avgYield ? avgYield.toFixed(2)+'%' : '-'}</div></div>
@@ -6086,7 +6136,7 @@ function _renderTabPageHTML(tabIdx, tabData, tabCfg, combined, labels, inputData
     const showTarget    = _annoChecked(`cp_${tabIdx}`, 'target');
     const showAssumption = _annoChecked(`cp_${tabIdx}`, 'assumption');
     makeComboChart(cpChartId, labels, inputData, cpYieldData,
-      'Input (pcs)', 'Final Yield (%)', showTarget ? tabCfg.target : null,
+      'Input (pcs)', 'Total Yield (%)', showTarget ? tabCfg.target : null,
       'rgba(74,124,255,0.5)', '#4a7cff', null,
       hasWat ? watTrend : null, 'WAT Yield (%)', '#f9ca24',
       hasInitYield ? initCpYieldData : null, 'Initial CP Yield (%)', '#9b59b6',
@@ -6334,10 +6384,10 @@ function renderULLDTab() {
   page.innerHTML = `
     <button class=&quot;export-png-btn&quot; onclick=&quot;exportPagePNG('page4','ULLD_${new Date().toISOString().slice(0,10)}.png')&quot;>📷 Export PNG</button>
     <div class=&quot;stats-row&quot;>
-      <div class=&quot;stat-card&quot;><div class=&quot;stat-label&quot;>Latest Final Yield</div><div class=&quot;stat-value ${yieldClass}&quot;>${latestFinal != null ? latestFinal.toFixed(2)+'%' : '-'}</div></div>
+      <div class=&quot;stat-card&quot;><div class=&quot;stat-label&quot;>Latest Total Yield</div><div class=&quot;stat-value ${yieldClass}&quot;>${latestFinal != null ? latestFinal.toFixed(2)+'%' : '-'}</div></div>
       <div class=&quot;stat-card&quot;><div class=&quot;stat-label&quot;>Latest Initial CP Yield</div><div class=&quot;stat-value&quot;>${latestCP != null ? latestCP.toFixed(2)+'%' : '-'}</div></div>
       <div class=&quot;stat-card&quot;><div class=&quot;stat-label&quot;>2026 Target</div><div class=&quot;stat-value&quot;>${TARGET_YIELD}%</div></div>
-      <div class=&quot;stat-card&quot;><div class=&quot;stat-label&quot;>Period Avg Final Yield</div><div class=&quot;stat-value ${avgFinal >= TARGET_YIELD ? 'good':'warn'}&quot;>${avgFinal != null ? avgFinal.toFixed(2)+'%' : '-'}</div></div>
+      <div class=&quot;stat-card&quot;><div class=&quot;stat-label&quot;>Period Avg Total Yield</div><div class=&quot;stat-value ${avgFinal >= TARGET_YIELD ? 'good':'warn'}&quot;>${avgFinal != null ? avgFinal.toFixed(2)+'%' : '-'}</div></div>
       <div class=&quot;stat-card&quot;><div class=&quot;stat-label&quot;>Total Input (pcs)</div><div class=&quot;stat-value&quot;>${totalInput.toLocaleString()}</div></div>
       <div class=&quot;stat-card&quot;><div class=&quot;stat-label&quot;>Latest Extra Die Yield</div><div class=&quot;stat-value ${latestDiceYield >= 80 ? 'good' : latestDiceYield >= 70 ? 'warn' : 'bad'}&quot;>${latestDiceYield != null ? latestDiceYield.toFixed(1)+'%' : '-'}</div></div>
     </div>
@@ -6484,7 +6534,7 @@ function makeULLDComboChart(id, labels, barData, finalYData, cpYData, target, wa
       borderWidth: 1, yAxisID: 'yBar', order: 4
     },
     {
-      type: 'line', label: 'Final Yield (%)', data: finalYData,
+      type: 'line', label: 'Total Yield (%)', data: finalYData,
       borderColor: '#4a7cff', backgroundColor: 'rgba(74,124,255,0.10)',
       borderWidth: 2, pointRadius: 4, pointBackgroundColor: '#4a7cff',
       yAxisID: 'yYield', tension: 0.3, order: 1, spanGaps: false
@@ -8369,7 +8419,7 @@ function exportExcel() {
   function getCPTrendRows(tabData) {
     if (!tabData) return { header:[], rows:[] };
     const { monthlyPoints, recentWeeks } = tabData;
-    const header = ['Period','Type','Input (pcs)','Initial CP Yield (%)','Final Yield (%)','Edge Die Yield (%)','Gain Edge Die (ea)'];
+    const header = ['Period','Type','Input (pcs)','Initial CP Yield (%)','Total Yield (%)','Edge Die Yield (%)','Gain Edge Die (ea)'];
     const rows = [
       ...monthlyPoints.map(p => [p.label,'Monthly',p.inputSum||0,
         p.initCpYield!=null?+p.initCpYield.toFixed(4):'',
@@ -8396,7 +8446,7 @@ function exportExcel() {
     const periodRows = getReportModeRows(rows, yieldKey);
     const { discountLots, rejectLots } = getCPWeekLotsWaferLevel(periodRows, 'Lot Num', yieldKey, thr.discountLo, thr.discountHi, thr.reject);
     const periodLabel = reportMode === 'monthly' ? 'Month' : 'Week';
-    const header = ['Lot No.', 'Final Yield (%)', 'Category'];
+    const header = ['Lot No.', 'Total Yield (%)', 'Category'];
     const dataRows = [
       ...rejectLots.map(l => [l.lot, isNaN(l.lotYld) ? '' : +l.lotYld.toFixed(4), `Reject (Lot Yield < ${thr.reject}%)`]),
       ...discountLots.map(l => [l.lot, isNaN(l.lotYld) ? '' : +l.lotYld.toFixed(4), `Discount (${thr.discountLo}% ≤ Lot Yield < ${thr.discountHi}%)`]),
@@ -8472,7 +8522,7 @@ function exportExcel() {
       lotDateMap[lot] = dateStr;
     });
 
-    const header = ['Lot No.', 'Final Yield (%)', 'Min Wafer Yield (%)', 'Test Date', 'Category'];
+    const header = ['Lot No.', 'Total Yield (%)', 'Min Wafer Yield (%)', 'Test Date', 'Category'];
     const dataRows = [
       ...rejectLots.map(l => [
         l.lot,
@@ -8629,7 +8679,7 @@ function exportExcel() {
       });
 
       // Yield Trend section
-      const trendHdr = ['Period','Type','Input (wafers)','Final Yield (%)','CP Yield (%)','Extra Die (pcs)','Extra Die Yield (%)'];
+      const trendHdr = ['Period','Type','Input (wafers)','Total Yield (%)','CP Yield (%)','Extra Die (pcs)','Extra Die Yield (%)'];
       const trendRows = [...ulldMonthly, ...ulldWeekly].map(p => [
         p.label, p.type, p.input||0,
         p.finalYield!=null?+p.finalYield.toFixed(4):'',
@@ -8698,8 +8748,8 @@ function exportExcel() {
   // ── Sheet 8: Discount / Reject Summary (all tabs combined) ──
   {
     const aoa = [];
-    const hdrCP    = ['Tab', 'Lot No.', 'Final Yield (%)', 'Category'];
-    const hdrULLD  = ['Tab', 'Lot No.', 'Final Yield (%)', 'Test Date', 'Category'];
+    const hdrCP    = ['Tab', 'Lot No.', 'Total Yield (%)', 'Category'];
+    const hdrULLD  = ['Tab', 'Lot No.', 'Total Yield (%)', 'Test Date', 'Category'];
     const hdrStrip = ['Tab', 'Lot No.', 'Lot Avg Yield (%)', 'Min Wafer Yield (%)', 'Triggered Wafer No.', 'Category'];
 
     // CP tabs 0-3
@@ -9594,6 +9644,229 @@ document.getElementById('cpSummaryImportFile').addEventListener('change', functi
         };
         reader.readAsArrayBuffer(file);
     }
+});
+
+// ── Merge Old + New WAT_CP_Summary (dedup by Lot no., new wins) ──
+let _mergeOldCP = null;   // { rows, headers, fname }
+let _mergeNewCP = null;   // { rows, headers, fname }
+
+function readWATCPSummaryForMerge(file, callback) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        try {
+            const data = new Uint8Array(e.target.result);
+            const wb = XLSX.read(data, { type: 'array' });
+            const sheetName = wb.SheetNames.includes('Summary') ? 'Summary' : wb.SheetNames[0];
+            const ws = wb.Sheets[sheetName];
+            const rows = XLSX.utils.sheet_to_json(ws, { defval: '' });
+            const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+            const headers = (aoa[0] || []).map(h => String(h).trim()).filter(h => h !== '');
+            callback(null, { rows, headers, fname: file.name });
+        } catch (err) {
+            callback(err);
+        }
+    };
+    reader.readAsArrayBuffer(file);
+}
+
+// Recognised variants of the Lot-number column across the different WAT_CP_Summary
+// exports in this tool (diode uses "Lot no.", some other suites use "Lot_No", etc).
+const LOT_KEY_CANDIDATES = ['Lot no.', 'Lot No.', 'LOT NO', 'Lot No', 'Lot', 'Lot_No', 'LOT_NO', 'LotNo', 'Lot#'];
+
+function findLotHeader(headers) {
+    return headers.find(h => LOT_KEY_CANDIDATES.some(c => c.toLowerCase() === h.toLowerCase())) || null;
+}
+
+function mergeCPLotKey(r) {
+    for (const c of LOT_KEY_CANDIDATES) {
+        if (r[c] !== undefined && r[c] !== '') return r[c].toString().trim().toUpperCase();
+    }
+    return '';
+}
+
+function headerOverlapRatio(headersA, headersB) {
+    // Wafer columns (#1..#25) are named identically across every device type/module,
+    // so they'd dilute a real schema mismatch — exclude them from the comparison.
+    const isWaferCol = h => /^#\d+$/.test(h);
+    const a = headersA.filter(h => !isWaferCol(h));
+    const b = headersB.filter(h => !isWaferCol(h));
+    if (a.length === 0 || b.length === 0) return 0;
+    const setB = new Set(b.map(h => h.toLowerCase()));
+    const common = a.filter(h => setB.has(h.toLowerCase())).length;
+    return common / Math.min(a.length, b.length);
+}
+
+function updateMergeCPBtnState() {
+    const btn = document.getElementById('btnMergeCPSummary');
+    const warnEl = document.getElementById('mergeCPWarning');
+    if (!_mergeOldCP || !_mergeNewCP) {
+        btn.disabled = true;
+        warnEl.style.display = 'none';
+        return;
+    }
+    const oldLotCol = findLotHeader(_mergeOldCP.headers);
+    const newLotCol = findLotHeader(_mergeNewCP.headers);
+
+    if (!oldLotCol || !newLotCol) {
+        btn.disabled = true;
+        warnEl.style.display = 'block';
+        warnEl.style.background = '#f8d7da';
+        warnEl.style.borderColor = '#f1948a';
+        warnEl.style.color = '#842029';
+        warnEl.innerHTML = `⛔ 無法在${!oldLotCol ? '「舊檔」' : ''}${(!oldLotCol && !newLotCol) ? '與' : ''}${!newLotCol ? '「新檔」' : ''}中找到 Lot no. 欄位,這可能不是 WAT_CP_Summary 檔案,或表頭已被改名。已停用合併按鈕。`;
+        return;
+    }
+
+    const overlap = headerOverlapRatio(_mergeOldCP.headers, _mergeNewCP.headers);
+    if (overlap < 0.5) {
+        btn.disabled = false;
+        warnEl.style.display = 'block';
+        warnEl.style.background = '#fff3cd';
+        warnEl.style.borderColor = '#ffc107';
+        warnEl.style.color = '#856404';
+        warnEl.innerHTML = `⚠ 新舊檔案欄位差異很大(重疊率僅 ${Math.round(overlap*100)}%,舊檔 ${_mergeOldCP.headers.length} 欄 / 新檔 ${_mergeNewCP.headers.length} 欄)。<br>請確認兩個檔案是「同一個 device / 同一個模組」產生的 WAT_CP_Summary,是否選錯了檔案(例如選到別的 Suite 產生的同名檔案)。若確定沒錯,仍可繼續合併。`;
+    } else {
+        btn.disabled = false;
+        warnEl.style.display = 'block';
+        warnEl.style.background = '#f0fff4';
+        warnEl.style.borderColor = '#74c69d';
+        warnEl.style.color = '#1a5c38';
+        warnEl.innerHTML = `✅ 欄位相符度 ${Math.round(overlap*100)}%(Lot 欄位:舊檔「${oldLotCol}」/ 新檔「${newLotCol}」),可以合併。`;
+    }
+}
+
+document.getElementById('mergeOldCPFile').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const status = document.getElementById('mergeOldStatus');
+    readWATCPSummaryForMerge(file, (err, res) => {
+        if (err) {
+            _mergeOldCP = null;
+            status.innerText = `⚠ Load failed: ${err.message}`;
+            status.style.color = '#a13b2f';
+            log(`[Merge] Old file error: ${err.message}`);
+        } else {
+            _mergeOldCP = res;
+            const lotCol = findLotHeader(res.headers) || '❌ 找不到';
+            status.innerText = `✅ ${res.rows.length} lots, ${res.headers.length} columns (${file.name}) — Lot 欄位: ${lotCol}`;
+            status.style.color = '#1a5c38';
+            log(`[Merge] Old file loaded: ${res.rows.length} rows / ${res.headers.length} cols from ${file.name}`);
+        }
+        updateMergeCPBtnState();
+    });
+});
+
+document.getElementById('mergeNewCPFile').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const status = document.getElementById('mergeNewStatus');
+    readWATCPSummaryForMerge(file, (err, res) => {
+        if (err) {
+            _mergeNewCP = null;
+            status.innerText = `⚠ Load failed: ${err.message}`;
+            status.style.color = '#a13b2f';
+            log(`[Merge] New file error: ${err.message}`);
+        } else {
+            _mergeNewCP = res;
+            const lotCol = findLotHeader(res.headers) || '❌ 找不到';
+            status.innerText = `✅ ${res.rows.length} lots, ${res.headers.length} columns (${file.name}) — Lot 欄位: ${lotCol}`;
+            status.style.color = '#1a5c38';
+            log(`[Merge] New file loaded: ${res.rows.length} rows / ${res.headers.length} cols from ${file.name}`);
+        }
+        updateMergeCPBtnState();
+    });
+});
+
+function buildMergedCPSummaryXLSX(headers, rows, filename, sheetName) {
+    const wb = XLSX.utils.book_new();
+    const wsData = [headers, ...rows.map(r => headers.map(h => (r[h] !== undefined ? r[h] : '')))];
+    const ws = XLSX.utils.aoa_to_sheet(wsData);
+    ws['!cols'] = headers.map(h => ({ wch: Math.max(10, Math.min(20, h.length + 4)) }));
+    for (let c = 0; c < headers.length; c++) {
+        const addr = XLSX.utils.encode_cell({ r: 0, c });
+        if (ws[addr]) {
+            ws[addr].s = {
+                font: { bold: true, name: 'Arial', sz: 10 },
+                fill: { patternType: 'solid', fgColor: { rgb: 'D9E1F2' } },
+                border: { top:{style:'thin',color:{rgb:'AAAAAA'}}, bottom:{style:'thin',color:{rgb:'AAAAAA'}},
+                          left:{style:'thin',color:{rgb:'AAAAAA'}}, right:{style:'thin',color:{rgb:'AAAAAA'}} },
+                alignment: { horizontal: 'center', wrapText: true }
+            };
+        }
+    }
+    if (headers.length > 0) {
+        ws['!autofilter'] = { ref: XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: 0, c: headers.length - 1 } }) };
+    }
+    XLSX.utils.book_append_sheet(wb, ws, sheetName || 'Summary');
+    const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'array', cellStyles: true });
+    const blob = new Blob([wbout], { type: 'application/octet-stream' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+}
+
+document.getElementById('btnMergeCPSummary').addEventListener('click', function() {
+    if (!_mergeOldCP || !_mergeNewCP) return;
+    const oldRows = _mergeOldCP.rows, oldHeaders = _mergeOldCP.headers;
+    const newRows = _mergeNewCP.rows, newHeaders = _mergeNewCP.headers;
+
+    // Index new rows by Lot no. (column A) — new file wins on duplicates
+    const newMap = new Map();
+    newRows.forEach(r => {
+        const k = mergeCPLotKey(r);
+        if (k) newMap.set(k, r);
+    });
+
+    // Walk old rows in original order; replace duplicates with the new row,
+    // keep old-only rows untouched, then append lots that only exist in the new file.
+    const usedNewLots = new Set();
+    let dupCount = 0;
+    const merged = [];
+    oldRows.forEach(r => {
+        const k = mergeCPLotKey(r);
+        if (k && newMap.has(k)) {
+            merged.push(newMap.get(k));
+            usedNewLots.add(k);
+            dupCount++;
+        } else {
+            merged.push(r);
+        }
+    });
+    newRows.forEach(r => {
+        const k = mergeCPLotKey(r);
+        if (!k || !usedNewLots.has(k)) {
+            merged.push(r);
+            if (k) usedNewLots.add(k);
+        }
+    });
+
+    // Union of headers: new file's column layout first, then any old-only columns appended
+    const newHeaderSet = new Set(newHeaders);
+    const headers = [...newHeaders, ...oldHeaders.filter(h => !newHeaderSet.has(h))];
+
+    const today = new Date();
+    const yyyymmdd = today.getFullYear().toString() + String(today.getMonth()+1).padStart(2,'0') + String(today.getDate()).padStart(2,'0');
+    const fname = `WAT_CP_Summary_Merged_${yyyymmdd}.xlsx`;
+    buildMergedCPSummaryXLSX(headers, merged, fname);
+
+    const status = document.getElementById('mergeCPStatus');
+    status.innerHTML = `✅ Merged: <b>${merged.length}</b> lots total (${oldRows.length} old + ${newRows.length} new, <b>${dupCount}</b> duplicate lot(s) replaced by new). Downloaded "${fname}".`;
+    status.style.color = '#1a5c38';
+    log(`[Merge] Old=${oldRows.length} New=${newRows.length} Merged=${merged.length} (${dupCount} duplicate Lot no. overwritten by new file)`);
+
+    // Also load merged result into the Plot panel for immediate use
+    summaryData = merged.map(r => {
+        const out = {};
+        for (const k of Object.keys(r)) out[k.trim()] = r[k];
+        return out;
+    });
+    document.getElementById('cpSumImportStatus').innerText = `✅ Using merged result — ${summaryData.length} records`;
+    document.getElementById('cpSumImportStatus').style.color = '#1a5c38';
+    document.getElementById('sumStatus').innerText = `✅ Loaded ${summaryData.length} records (merged old+new)`;
+    checkChartReady(); checkCPReady(); checkFTPReady();
+    updateDeviceDropdown();
 });
 
 // ── Logger ───────────────────────────────────────────────────
@@ -12895,6 +13168,172 @@ document.getElementById('ulldBtnDownload').addEventListener('click', function() 
     XLSX.writeFile(wb, `ULLD_WAT_Summary_${ymd}.xlsx`);
     ulldLog(`[ULLD] Downloaded ULLD_WAT_Summary_${ymd}.xlsx`);
   }
+});
+
+// ── Merge Old + New ULLD_WAT_CP_Summary (dedup by Lot_No, new wins) ──
+let _ulldMergeOld = null;   // { rows, headers, fname }
+let _ulldMergeNew = null;   // { rows, headers, fname }
+
+function readULLDCPSummaryForMerge(file, callback) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        try {
+            const data = new Uint8Array(e.target.result);
+            const wb = XLSX.read(data, { type: 'array' });
+            // ULLD downloads use sheet name 'WAT_CP_Summary' or 'WAT_Summary'; fall back to 'Summary' or first sheet.
+            const sheetName = wb.SheetNames.find(n => /^WAT_CP_Summary$/i.test(n))
+                || wb.SheetNames.find(n => /^WAT_Summary$/i.test(n))
+                || wb.SheetNames.find(n => /^Summary$/i.test(n))
+                || wb.SheetNames[0];
+            const ws = wb.Sheets[sheetName];
+            const rows = XLSX.utils.sheet_to_json(ws, { defval: '' });
+            const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+            const headers = (aoa[0] || []).map(h => String(h).trim()).filter(h => h !== '');
+            callback(null, { rows, headers, fname: file.name });
+        } catch (err) {
+            callback(err);
+        }
+    };
+    reader.readAsArrayBuffer(file);
+}
+
+function updateUlldMergeBtnState() {
+    const btn = document.getElementById('ulldBtnMerge');
+    const warnEl = document.getElementById('ulldMergeWarning');
+    if (!_ulldMergeOld || !_ulldMergeNew) {
+        btn.disabled = true;
+        warnEl.style.display = 'none';
+        return;
+    }
+    const oldLotCol = findLotHeader(_ulldMergeOld.headers);
+    const newLotCol = findLotHeader(_ulldMergeNew.headers);
+
+    if (!oldLotCol || !newLotCol) {
+        btn.disabled = true;
+        warnEl.style.display = 'block';
+        warnEl.style.background = '#f8d7da';
+        warnEl.style.borderColor = '#f1948a';
+        warnEl.style.color = '#842029';
+        warnEl.innerHTML = `⛔ 無法在${!oldLotCol ? '「舊檔」' : ''}${(!oldLotCol && !newLotCol) ? '與' : ''}${!newLotCol ? '「新檔」' : ''}中找到 Lot_No 欄位,這可能不是 ULLD_WAT_CP_Summary 檔案,或表頭已被改名。已停用合併按鈕。`;
+        return;
+    }
+
+    const overlap = headerOverlapRatio(_ulldMergeOld.headers, _ulldMergeNew.headers);
+    if (overlap < 0.5) {
+        btn.disabled = false;
+        warnEl.style.display = 'block';
+        warnEl.style.background = '#fff3cd';
+        warnEl.style.borderColor = '#ffc107';
+        warnEl.style.color = '#856404';
+        warnEl.innerHTML = `⚠ 新舊檔案欄位差異很大(重疊率僅 ${Math.round(overlap*100)}%,舊檔 ${_ulldMergeOld.headers.length} 欄 / 新檔 ${_ulldMergeNew.headers.length} 欄)。<br>請確認兩個檔案是「同一個 device / 同一個模組」產生的 ULLD_WAT_CP_Summary,是否選錯了檔案(例如選到 LLD 模組產生的同名檔案)。若確定沒錯,仍可繼續合併。`;
+    } else {
+        btn.disabled = false;
+        warnEl.style.display = 'block';
+        warnEl.style.background = '#f0fff4';
+        warnEl.style.borderColor = '#74c69d';
+        warnEl.style.color = '#1a5c38';
+        warnEl.innerHTML = `✅ 欄位相符度 ${Math.round(overlap*100)}%(Lot 欄位:舊檔「${oldLotCol}」/ 新檔「${newLotCol}」),可以合併。`;
+    }
+}
+
+document.getElementById('ulldMergeOldFile').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const status = document.getElementById('ulldMergeOldStatus');
+    readULLDCPSummaryForMerge(file, (err, res) => {
+        if (err) {
+            _ulldMergeOld = null;
+            status.innerText = `⚠ Load failed: ${err.message}`;
+            status.style.color = '#a13b2f';
+            ulldLog(`[Merge] Old file error: ${err.message}`);
+        } else {
+            _ulldMergeOld = res;
+            const lotCol = findLotHeader(res.headers) || '❌ 找不到';
+            status.innerText = `✅ ${res.rows.length} lots, ${res.headers.length} columns (${file.name}) — Lot 欄位: ${lotCol}`;
+            status.style.color = '#1a5c38';
+            ulldLog(`[Merge] Old file loaded: ${res.rows.length} rows / ${res.headers.length} cols from ${file.name}`);
+        }
+        updateUlldMergeBtnState();
+    });
+});
+
+document.getElementById('ulldMergeNewFile').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const status = document.getElementById('ulldMergeNewStatus');
+    readULLDCPSummaryForMerge(file, (err, res) => {
+        if (err) {
+            _ulldMergeNew = null;
+            status.innerText = `⚠ Load failed: ${err.message}`;
+            status.style.color = '#a13b2f';
+            ulldLog(`[Merge] New file error: ${err.message}`);
+        } else {
+            _ulldMergeNew = res;
+            const lotCol = findLotHeader(res.headers) || '❌ 找不到';
+            status.innerText = `✅ ${res.rows.length} lots, ${res.headers.length} columns (${file.name}) — Lot 欄位: ${lotCol}`;
+            status.style.color = '#1a5c38';
+            ulldLog(`[Merge] New file loaded: ${res.rows.length} rows / ${res.headers.length} cols from ${file.name}`);
+        }
+        updateUlldMergeBtnState();
+    });
+});
+
+document.getElementById('ulldBtnMerge').addEventListener('click', function() {
+    if (!_ulldMergeOld || !_ulldMergeNew) return;
+    const oldRows = _ulldMergeOld.rows, oldHeaders = _ulldMergeOld.headers;
+    const newRows = _ulldMergeNew.rows, newHeaders = _ulldMergeNew.headers;
+
+    // Index new rows by Lot_No (column A) — new file wins on duplicates
+    const newMap = new Map();
+    newRows.forEach(r => {
+        const k = mergeCPLotKey(r);
+        if (k) newMap.set(k, r);
+    });
+
+    const usedNewLots = new Set();
+    let dupCount = 0;
+    const merged = [];
+    oldRows.forEach(r => {
+        const k = mergeCPLotKey(r);
+        if (k && newMap.has(k)) {
+            merged.push(newMap.get(k));
+            usedNewLots.add(k);
+            dupCount++;
+        } else {
+            merged.push(r);
+        }
+    });
+    newRows.forEach(r => {
+        const k = mergeCPLotKey(r);
+        if (!k || !usedNewLots.has(k)) {
+            merged.push(r);
+            if (k) usedNewLots.add(k);
+        }
+    });
+
+    // Union of headers: new file's column layout first, then any old-only columns appended
+    const newHeaderSet = new Set(newHeaders);
+    const headers = [...newHeaders, ...oldHeaders.filter(h => !newHeaderSet.has(h))];
+
+    const today = new Date();
+    const yyyymmdd = today.getFullYear().toString() + String(today.getMonth()+1).padStart(2,'0') + String(today.getDate()).padStart(2,'0');
+    const fname = `ULLD_WAT_CP_Summary_Merged_${yyyymmdd}.xlsx`;
+    buildMergedCPSummaryXLSX(headers, merged, fname, 'WAT_CP_Summary');
+
+    const status = document.getElementById('ulldMergeStatus');
+    status.innerHTML = `✅ Merged: <b>${merged.length}</b> lots total (${oldRows.length} old + ${newRows.length} new, <b>${dupCount}</b> duplicate lot(s) replaced by new). Downloaded "${fname}".`;
+    status.style.color = '#1a5c38';
+    ulldLog(`[Merge] Old=${oldRows.length} New=${newRows.length} Merged=${merged.length} (${dupCount} duplicate Lot_No overwritten by new file)`);
+
+    // Also load merged result into the ULLD Plot panel for immediate use
+    ulldData = merged.map(r => {
+        const out = {};
+        for (const k of Object.keys(r)) out[k.trim()] = r[k];
+        return out;
+    });
+    ulldRawRows = ulldData;
+    document.getElementById('ulldBtnDownload').disabled = false;
+    ulldLoadDataIntoUI();
 });
 
 // ═══════════════════════════════════════════════════════════

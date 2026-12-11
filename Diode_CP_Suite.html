@@ -502,6 +502,30 @@
     .hm-group input[type="file"] { width: 100%; font-size: 12px; }
     .hm-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .hm-buttons { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+    .hm-col-stack { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+    .hm-dropzone {
+      border: 2px dashed #7ecbbd; border-radius: 8px; background: #f2faf7;
+      padding: 16px 12px; text-align: center; cursor: pointer; color: #31524a;
+      transition: background .15s, border-color .15s;
+    }
+    .hm-dropzone:hover, .hm-dropzone:focus { background: #e6f5f0; border-color: #126c5a; outline: none; }
+    .hm-dropzone.dragover { background: #d6f0e8; border-color: #0d5547; border-style: solid; }
+    .hm-dz-icon { font-size: 26px; line-height: 1.1; }
+    .hm-dz-title { font-size: 13px; margin-top: 4px; }
+    .hm-dz-sub { font-size: 10.5px; color: #5a8c80; margin-top: 4px; line-height: 1.45; }
+    .hm-droplist { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; max-height: 260px; overflow-y: auto; }
+    .hm-droprow {
+      display: grid; grid-template-columns: 1fr auto auto; gap: 4px 6px; align-items: center;
+      padding: 6px 8px; border: 1px solid #d8e4de; border-radius: 6px; background: #fff; cursor: pointer;
+    }
+    .hm-droprow:hover { background: #f4faf7; }
+    .hm-droprow.active { border-color: #126c5a; background: #e8f5f1; box-shadow: inset 3px 0 0 #126c5a; }
+    .hm-droprow.err { border-color: #e0a8a0; background: #fdf1ef; cursor: default; }
+    .hm-dr-main { font-size: 12px; }
+    .hm-dr-tag { font-size: 10px; background: #e8f5f1; color: #0e6655; border-radius: 3px; padding: 1px 5px; margin-left: 4px; }
+    .hm-dr-sub { grid-column: 1 / -1; font-size: 10.5px; color: #5a706a; }
+    .hm-droprow button { font-size: 11px; padding: 2px 8px; border: 1px solid #b8cfc6; border-radius: 4px; background: #fff; cursor: pointer; }
+    .hm-droprow button:hover { background: #eef6f2; }
     .hm-btn {
       height: 32px;
       padding: 0 11px;
@@ -2205,6 +2229,16 @@
 
       <div class="row g-2 align-items-end mt-1">
         <div class="col-6">
+          <label class="fw-bold mb-1" style="font-size:0.85rem;cursor:pointer;" title="Show a trailing N-day moving-average line per series (smoothed). 1 day = daily mean."><input type="checkbox" id="maSelectToggle" checked style="vertical-align:middle;margin-right:4px;"> Moving Avg</label>
+          <select id="maSelect" class="form-select form-select-sm">
+            <option value="1">1 day</option><option value="3">3 days</option><option value="5">5 days</option><option value="7" selected>7 days</option><option value="10">10 days</option><option value="15">15 days</option><option value="30">30 days</option>
+          </select>
+        </div>
+        <div class="col-6" style="font-size:0.74rem;color:#6b7c78;line-height:1.3;">Smoothed trend line per series.<br>Timeline X axis only (RUN ON / Test Date).</div>
+      </div>
+
+      <div class="row g-2 align-items-end mt-1">
+        <div class="col-6">
           <label class="fw-bold mb-1" style="font-size:0.85rem;">Y-Axis Min</label>
           <select id="yAxisMinSelect" class="form-select form-select-sm">
             <option value="">Auto</option>
@@ -2439,6 +2473,16 @@
 
       <div class="row g-2 align-items-end mb-2">
         <div class="col-6">
+          <label class="fw-bold mb-1" style="font-size:0.85rem;cursor:pointer;" title="Show a trailing N-day moving-average line per series (smoothed). 1 day = daily mean."><input type="checkbox" id="ulldMaToggle" checked style="vertical-align:middle;margin-right:4px;"> Moving Avg</label>
+          <select id="ulldMaSelect" class="form-select form-select-sm">
+            <option value="1">1 day</option><option value="3">3 days</option><option value="5">5 days</option><option value="7" selected>7 days</option><option value="10">10 days</option><option value="15">15 days</option><option value="30">30 days</option>
+          </select>
+        </div>
+        <div class="col-6" style="font-size:0.74rem;color:#6b7c78;line-height:1.3;">Smoothed trend line per series.<br>Timeline X axis only (RUN ON / Test Date).</div>
+      </div>
+
+      <div class="row g-2 align-items-end mb-2">
+        <div class="col-6">
           <label class="fw-bold mb-1" style="font-size:0.85rem;">Y-Axis Min</label>
           <select id="ulldYAxisMinSelect" class="form-select form-select-sm">
             <option value="">Auto</option>
@@ -2582,10 +2626,11 @@
       <div class="hm-buttons">
         <button class="hm-btn" id="mergeBtn">Merge & Download CSV</button>
       </div>
-      <div class="hm-status" id="mergeStatus">Uses chars 9-10 of each CSV filename as Wafer_ID; skips first 35 rows.</div>
+      <div class="hm-status" id="mergeStatus">Uses chars 9-10 of each CSV filename as Wafer_ID; header and limits are read from the test log.</div>
     </div>
 
-    <!-- Load CSV -->
+    <!-- Load CSV + Drag & Drop (stacked in one grid column) -->
+    <div class="hm-col-stack">
     <div class="hm-group">
       <h2>Load CSV</h2>
       <input id="csvFile" type="file" accept=".csv,text/csv">
@@ -2622,6 +2667,24 @@
       </div>
     </div>
 
+    <!-- Drag & Drop Import (below the Heatmap card) -->
+    <div class="hm-group" id="hmDropGroup">
+      <h2>Drag &amp; Drop Import</h2>
+      <div id="hmDropZone" class="hm-dropzone" tabindex="0" role="button" aria-label="Drop CSV or ZIP files here">
+        <div class="hm-dz-icon">📂</div>
+        <div class="hm-dz-title">Drop multiple <b>.zip</b> / <b>.csv</b> files here</div>
+        <div class="hm-dz-sub">or click to browse. Each ZIP = one lot of raw test logs; loose raw-log CSVs are grouped by Lot No.; an already-merged CSV is accepted too. Header and Low/High are read from the test log automatically.</div>
+        <input id="hmDropInput" type="file" multiple accept=".zip,.csv,text/csv,application/zip" hidden>
+      </div>
+      <div id="hmDropList" class="hm-droplist"></div>
+      <div class="hm-buttons" id="hmDropBtns" style="display:none;">
+        <button class="hm-btn primary" id="hmDropZipBtn" title="One PNG per test item for every lot, Low/High from the test log">Generate ZIP (all lots, all items)</button>
+        <button class="hm-btn" id="hmDropClearBtn">Clear list</button>
+      </div>
+      <div class="hm-status" id="hmDropStatus">No files dropped yet.</div>
+    </div>
+    </div><!-- /hm-col-stack -->
+
     <!-- Single Wafer Zoom -->
     <div class="hm-group">
       <h2>Wafer Zoom</h2>
@@ -2647,7 +2710,8 @@
         <p style="margin:0 0 8px;">② Or load an already-merged CSV directly</p>
         <p style="margin:0 0 8px;">③ Select Parameter, set Low/High, click "Generate"</p>
         <p style="margin:0 0 8px;">④ Switch to "Single w/ Values" Mode to zoom individual Wafer IDs</p>
-        <p style="margin:0;">⑤ Click "Download PNG" to save the image</p>
+        <p style="margin:0 0 8px;">⑤ Click "Download PNG" to save the image</p>
+        <p style="margin:0;">⑥ Or drop many ZIP / CSV logs into "Drag &amp; Drop Import" (limits are read from the test log)</p>
       </div>
     </div>
 
@@ -3620,6 +3684,8 @@
     padding: 28px 32px;
     max-width: 520px;
     width: 90%;
+    max-height: 85vh;
+    overflow-y: auto;
     box-shadow: 0 12px 40px rgba(0,130,127,0.18);
   }
   .modal h3 { color: var(--yellow); margin-bottom: 12px; font-size: 16px; }
@@ -3644,7 +3710,9 @@
   }
   .modal-btns {
     display: flex; gap: 12px; justify-content: flex-end;
+    position: sticky; bottom: 0; background: var(--panel); padding: 10px 0 2px;
   }
+  .modal-table thead th { position: sticky; top: 0; z-index: 1; }
   .btn-include { background: var(--accent); color: #fff; border: none; padding: 9px 20px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600; }
   .btn-exclude { background: transparent; color: var(--text2); border: 1px solid var(--border); padding: 9px 20px; border-radius: 6px; cursor: pointer; font-size: 13px; }
   .btn-include:hover { background: #006b68; }
@@ -3885,6 +3953,15 @@
   <button onclick=&quot;document.getElementById('watWarning').style.display='none'&quot; style=&quot;margin-left:auto;background:none;border:1px solid #856404;border-radius:4px;padding:2px 8px;cursor:pointer;color:#856404;font-size:11px;&quot;>✕ Close</button>
 </div>
 
+<div class=&quot;modal-overlay hidden&quot; id=&quot;importAllOverlay&quot;>
+  <div class=&quot;modal&quot; style=&quot;max-width:640px;&quot;>
+    <h3 id=&quot;importAllTitle&quot;>Import All</h3>
+    <p style=&quot;font-size:12px;&quot;>The newest file of each kind in the folder is imported in this order, then the report is generated (use the Weekly / Monthly toggle to switch views).</p>
+    <div id=&quot;importAllList&quot;></div>
+    <div id=&quot;importAllFooter&quot;></div>
+  </div>
+</div>
+
 <div class=&quot;modal-overlay hidden&quot; id=&quot;modalOverlay&quot;>
   <div class=&quot;modal&quot;>
     <h3>⚠️ Low Yield Lots Detected</h3>
@@ -3906,6 +3983,8 @@
   </div>
   <div class=&quot;import-area&quot;>
     <!-- Import 按鈕（桌面：點擊開拖放視窗）-->
+    <button class=&quot;import-btn mobile-hide&quot; id=&quot;btnImportAll&quot; style=&quot;background:#0f766e;border-color:#0b5a53;color:#fff;font-weight:700;&quot; onclick=&quot;openImportAllFolder()&quot; title=&quot;Pick the folder that holds all files. The newest CP_Report_Data_*.json, DailyReport_*, WAT_(CP_)Summary_*, ULLD_WAT_(CP_)Summary_*, ULLD_DataBase_*, StripTest_Summary_* are imported in order, then the report is generated.&quot;>&amp;#128194; Import All</button>
+    <input type=&quot;file&quot; id=&quot;inputImportAll&quot; webkitdirectory multiple onchange=&quot;handleImportAll(event)&quot; style=&quot;display:none&quot;>
     <button class=&quot;import-btn mobile-hide&quot; onclick=&quot;openDropModal('daily')&quot;>📂 DailyRpt</button>
     <button class=&quot;import-btn mobile-hide&quot; onclick=&quot;openDropModal('wat')&quot;>📂 WAT</button>
     <button class=&quot;import-btn ulld-import-btn mobile-hide&quot; onclick=&quot;openDropModal('ulld')&quot;>📂 ULLD</button>
@@ -4104,7 +4183,7 @@ function handleDailyReport(e) {
         const obj = {};
         headers.forEach((h,i) => { if (h) obj[h] = row[i]; });
         return obj;
-      }).filter(r => r['Lot Num'] &amp;&amp; r['Test Date']);
+      }).filter(r => r['Lot Num'] &amp;&amp; r['Test Date'] &amp;&amp; isValidDaily(r));
 
       // Merge: new import rows override stored rows with same Lot Num
       // Use local newRows so existing dailyData (e.g. from JSON import) is preserved
@@ -4137,119 +4216,113 @@ function handleDailyReport(e) {
   reader.readAsArrayBuffer(file);
 }
 
-function handleWAT(e) {
-  const file = e.target.files[0];
-  if (!file) return;
-  const st = document.getElementById('statusWAT');
-  st.textContent = `Loading ${file.name}...`;
-  st.className = 'file-status';
-  const reader = new FileReader();
-  reader.onload = ev => {
-    try {
-      let rows;
-      if (file.name.endsWith('.csv')) {
-        const text = new TextDecoder('utf-8').decode(ev.target.result);
-        const wb = XLSX.read(text, {type:'string'});
-        const ws = wb.Sheets[wb.SheetNames[0]];
-        rows = XLSX.utils.sheet_to_json(ws);
-      } else {
-        const wb = XLSX.read(ev.target.result, {type:'array'});
-        const ws = wb.Sheets[wb.SheetNames[0]];
-        rows = XLSX.utils.sheet_to_json(ws);
-      }
-      watData = {};
-      watYieldData = [];
-      rows.forEach(r => {
-        const lot = r['Lot no.'] || r['Lot No'] || r['Lot'];
-        let dev = r['Device Mapping'] || r['device_mapping'];
-        // Part No override: 15U → 50A550mV_27V_SEG page, 13U → 35A570mV_27V_Valeo page
-        const partNo = String(r['Part No'] || r['Part No.'] || r['PartNo'] || '').trim().toUpperCase();
-        if (partNo === '15U') dev = '50A550mV_27V_SEG';
-        else if (partNo === '13U') dev = '35A570mV_27V_Valeo';
-        if (lot &amp;&amp; dev) watData[String(lot).trim()] = String(dev).trim();
-        // Parse RUN ON and WAT Yield(%)
-        const runOnRaw = r['RUN ON'];
-        const yldRaw   = r['Yield(%)'];
-        if (lot &amp;&amp; dev &amp;&amp; runOnRaw != null &amp;&amp; yldRaw != null) {
-          let runOn = null;
-          if (runOnRaw instanceof Date) {
-            runOn = runOnRaw;
-          } else if (typeof runOnRaw === 'number') {
-            // Excel serial (date-only serials come without time)
-            runOn = new Date(Math.round((runOnRaw - 25569) * 86400 * 1000));
-          } else {
-            // String like &quot;20251211 010007&quot;
-            const s = String(runOnRaw).trim();
-            const m = s.match(/^(\d{4})(\d{2})(\d{2})/);
-            if (m) runOn = new Date(+m[1], +m[2]-1, +m[3]);
-          }
-          const yld = parseFloat(yldRaw);
-          if (runOn &amp;&amp; !isNaN(runOn) &amp;&amp; !isNaN(yld)) {
-            watYieldData.push({ lot: String(lot).trim(), runOn, yield: yld, device: String(dev).trim() });
-          }
-        }
-      });
-      st.textContent = `✓ ${file.name} (${Object.keys(watData).length} lots mapped, ${watYieldData.length} WAT yield pts)`;
-      st.className = 'file-status ok';
-    } catch(err) {
-      st.textContent = `✗ Error: ${err.message}`;
-      st.className = 'file-status err';
-    }
-  };
-  reader.readAsArrayBuffer(file);
+// Look up a column purely by header name (case-insensitive; spaces/underscores/line breaks ignored).
+// Column order and file name do not matter.
+function getColByName(row, names) {
+  const norm = t => String(t).replace(/[\s_]+/g, '').toLowerCase();
+  const want = names.map(norm);
+  for (const k of Object.keys(row)) {
+    if (want.includes(norm(k))) return row[k];
+  }
+  return undefined;
 }
 
-// ─── ULLD File Handler ────────────────────────────────────────────────────────
-// ─── ULLD WAT Summary Handler ────────────────────────────────────────────────
-function handleULLDWAT(e) {
-  const file = e.target.files[0];
-  if (!file) return;
-  const st = document.getElementById('statusULLDWAT');
+// Parse a date cell: Date object, Excel serial, YYYYMMDD number, 'YYYYMMDD[ HHMMSS]' or any Date-parsable string.
+function _parseWatDate(v) {
+  if (v == null || v === '') return null;
+  if (v instanceof Date) return isNaN(v) ? null : v;
+  if (typeof v === 'number') {
+    if (v >= 19000101 &amp;&amp; v <= 21001231) {           // numeric YYYYMMDD
+      const y = Math.floor(v / 10000), mo = Math.floor(v / 100) % 100, d = v % 100;
+      return new Date(y, mo - 1, d);
+    }
+    const d = new Date(Math.round((v - 25569) * 86400 * 1000)); // Excel serial
+    return isNaN(d) ? null : d;
+  }
+  const s = String(v).trim();
+  const m = s.match(/^(\d{4})(\d{2})(\d{2})/);       // &quot;20251211 010007&quot;
+  if (m) return new Date(+m[1], +m[2] - 1, +m[3]);
+  const d = new Date(s);
+  return isNaN(d) ? null : d;
+}
+
+// Known WAT device keys (the 4 CP tab device groups + ULLD)
+function _knownWatDevices() {
+  const s = new Set(['ULLD']);
+  (typeof TAB_CONFIG !== 'undefined' ? TAB_CONFIG : []).forEach(c => (c.devices || []).forEach(d => s.add(d)));
+  return s;
+}
+
+// Shared parser for WAT_Summary / ULLD_WAT_Summary.
+// Accepts either &quot;WAT Yield&quot; or &quot;Yield(%)&quot; as the yield column; either file can feed any tab
+// (35A / 35A Valeo / 50A / 50A SEG / ULLD) according to its Device Mapping / Part No.
+// defaultDevice: device used when a row has no (recognizable) Device Mapping (ULLD file -> 'ULLD').
+function parseWatSummaryRows(rows, defaultDevice) {
+  const known = _knownWatDevices();
+  const stat = { lots: 0, pts: 0, byDevice: {} };
+  if (!watData) watData = {};
+  if (!watYieldData) watYieldData = [];
+  const idx = new Map(watYieldData.map((r, i) => [r.lot, i]));
+  rows.forEach(r => {
+    const lotRaw = getColByName(r, ['Lot no.', 'Lot no', 'Lot']);
+    if (lotRaw == null || String(lotRaw).trim() === '') return;
+    const lot = String(lotRaw).trim();
+
+    // --- device ---
+    let dev = getColByName(r, ['Device Mapping']);
+    dev = dev == null ? '' : String(dev).trim();
+    // Part No override: 15U -> 50A550mV_27V_SEG page, 13U -> 35A570mV_27V_Valeo page
+    const partNo = String(getColByName(r, ['Part No', 'Part No.', 'PartNo']) || '').trim().toUpperCase();
+    if (partNo === '15U') dev = '50A550mV_27V_SEG';
+    else if (partNo === '13U') dev = '35A570mV_27V_Valeo';
+    if (/ulld/i.test(dev)) dev = 'ULLD';
+    if (!dev || (defaultDevice &amp;&amp; !known.has(dev))) dev = defaultDevice || dev;
+    if (!dev) return;
+
+    // lot -> device map (used to assign DailyReport lots to CP tabs); ULLD lots are not CP lots
+    if (dev !== 'ULLD') { watData[lot] = dev; }
+    stat.lots++;
+
+    // --- RUN ON + WAT Yield (red line, x = RUN ON) ---
+    const runOn = _parseWatDate(getColByName(r, ['RUN ON']));
+    const wy = parseFloat(getColByName(r, ['WAT Yield', 'Yield(%)']));
+    // --- Test Date (orange line: same WAT Yield value, x = Test Date) ---
+    const testDate = _parseWatDate(getColByName(r, ['Test Date']));
+    const hasWat = !!runOn &amp;&amp; !isNaN(wy);
+    const hasTd  = !!testDate &amp;&amp; !isNaN(wy);
+    if (!hasWat &amp;&amp; !hasTd) return;
+    const rec = { lot, runOn: hasWat ? runOn : null, yield: !isNaN(wy) ? wy : null,
+                  testDate: hasTd ? testDate : null, device: dev };
+    if (idx.has(lot)) watYieldData[idx.get(lot)] = rec;       // newer file wins
+    else { idx.set(lot, watYieldData.length); watYieldData.push(rec); }
+    stat.pts++;
+    if (hasTd) stat.cpPts = (stat.cpPts || 0) + 1;
+    stat.byDevice[dev] = (stat.byDevice[dev] || 0) + 1;
+  });
+  return stat;
+}
+
+function _readWatFile(file, statusId, label) {
+  const st = document.getElementById(statusId);
   if (st) { st.textContent = `Loading ${file.name}...`; st.className = 'file-status'; }
   const reader = new FileReader();
   reader.onload = ev => {
     try {
-      let rows;
-      if (file.name.endsWith('.csv')) {
-        const text = new TextDecoder('utf-8').decode(ev.target.result);
-        const wb = XLSX.read(text, {type:'string'});
-        const ws = wb.Sheets[wb.SheetNames[0]];
-        rows = XLSX.utils.sheet_to_json(ws);
+      let wb;
+      if (file.name.toLowerCase().endsWith('.csv')) {
+        wb = XLSX.read(new TextDecoder('utf-8').decode(ev.target.result), {type:'string'});
       } else {
-        const wb = XLSX.read(ev.target.result, {type:'array'});
-        const ws = wb.Sheets[wb.SheetNames[0]];
-        rows = XLSX.utils.sheet_to_json(ws);
+        wb = XLSX.read(ev.target.result, {type:'array'});
       }
-      // ULLD_WAT_Summary columns: Lot_No, RUN_ON, Yield(%)
-      if (!watYieldData) watYieldData = [];
-      let added = 0;
-      const existingLots = new Set(watYieldData.map(r => r.lot));
-      rows.forEach(r => {
-        const lot = r['Lot_No'] || r['Lot no.'] || r['Lot No'] || r['Lot'];
-        const runOnRaw = r['RUN_ON'] || r['RUN ON'];
-        const yldRaw   = r['Yield(%)'];
-        if (!lot || runOnRaw == null || yldRaw == null) return;
-        const lotStr = String(lot).trim();
-        let runOn = null;
-        if (runOnRaw instanceof Date) {
-          runOn = runOnRaw;
-        } else if (typeof runOnRaw === 'number') {
-          runOn = new Date(Math.round((runOnRaw - 25569) * 86400 * 1000));
-        } else {
-          const s = String(runOnRaw).trim();
-          const m = s.match(/^(\d{4})(\d{2})(\d{2})/);
-          if (m) runOn = new Date(+m[1], +m[2]-1, +m[3]);
-        }
-        const yld = parseFloat(yldRaw);
-        if (runOn &amp;&amp; !isNaN(runOn) &amp;&amp; !isNaN(yld) &amp;&amp; !existingLots.has(lotStr)) {
-          watYieldData.push({ lot: lotStr, runOn, yield: yld, device: 'ULLD' });
-          existingLots.add(lotStr);
-          added++;
-        }
-      });
-      if (st) { st.textContent = `✓ ${file.name} (${added} lots added)`; st.className = 'file-status ok'; }
-      // Auto-refresh ULLD chart so WAT trend line appears immediately
-      if (ulldData) renderULLDTab();
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+      const stat = parseWatSummaryRows(rows, label === 'ULLD' ? 'ULLD' : null);
+      if (st) {
+        const detail = Object.entries(stat.byDevice).map(([d, n]) => `${d}: ${n}`).join(', ');
+        st.textContent = `✓ ${file.name} (${stat.lots} lots, ${stat.pts} pts, ${stat.cpPts||0} with Test Date${detail ? ' — ' + detail : ''})`;
+        st.className = 'file-status ok';
+      }
+      // Refresh ULLD chart immediately if ULLD data is already loaded
+      if (typeof ulldData !== 'undefined' &amp;&amp; ulldData &amp;&amp; typeof renderULLDTab === 'function') renderULLDTab();
     } catch(err) {
       if (st) { st.textContent = `✗ Error: ${err.message}`; st.className = 'file-status err'; }
     }
@@ -4257,6 +4330,18 @@ function handleULLDWAT(e) {
   reader.readAsArrayBuffer(file);
 }
 
+function handleWAT(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  _readWatFile(file, 'statusWAT', 'WAT');
+}
+
+// --- ULLD WAT Summary Handler ------------------------------------------------
+function handleULLDWAT(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  _readWatFile(file, 'statusULLDWAT', 'ULLD');
+}
 
 function handleULLD(e) {
   const file = e.target.files[0];
@@ -4827,7 +4912,7 @@ function destroyChart(id) {
   if (chartInstances[id]) { chartInstances[id].destroy(); delete chartInstances[id]; }
 }
 
-function makeComboChart(canvasId, labels, barData, lineData, barLabel, lineLabel, target, barColor, lineColor, yBarMax, line2Data, line2Label, line2Color, line3Data, line3Label, line3Color, line4Data, line4Label, line4Color) {
+function makeComboChart(canvasId, labels, barData, lineData, barLabel, lineLabel, target, barColor, lineColor, yBarMax, line2Data, line2Label, line2Color, line3Data, line3Label, line3Color, line4Data, line4Label, line4Color, line5Data, line5Label, line5Color) {
   destroyChart(canvasId);
   const ctx = document.getElementById(canvasId).getContext('2d');
 
@@ -4896,6 +4981,25 @@ function makeComboChart(canvasId, labels, barData, lineData, barLabel, lineLabel
     });
   }
 
+  // Optional fifth line: WAT Yield by Test Date (orange)
+  if (line5Data &amp;&amp; line5Data.some(v => v != null)) {
+    datasets.push({
+      type: 'line',
+      label: line5Label || 'WAT Yield (Test Date)',
+      data: line5Data,
+      borderColor: line5Color || '#fb8c00',
+      backgroundColor: 'transparent',
+      borderWidth: 2,
+      pointRadius: 4,
+      pointStyle: 'rect',
+      pointBackgroundColor: line5Color || '#fb8c00',
+      yAxisID: 'yLine',
+      order: 2,
+      tension: 0.1,
+      spanGaps: false,
+    });
+  }
+
   // Optional fourth yield line (e.g. Assumption Yield) — green step/flat
   if (line4Data &amp;&amp; line4Data.some(v => v != null)) {
     datasets.push({
@@ -4929,7 +5033,7 @@ function makeComboChart(canvasId, labels, barData, lineData, barLabel, lineLabel
     });
   }
 
-  const allLine = [...(lineData||[]), ...(line2Data||[]), ...(line3Data||[]), ...(line4Data||[])].filter(v => v != null);
+  const allLine = [...(lineData||[]), ...(line2Data||[]), ...(line3Data||[]), ...(line4Data||[]), ...(line5Data||[])].filter(v => v != null);
   const maxBar = Math.max(...barData.filter(v=>v!=null), 1);
   const minLine = Math.min(...allLine, target||97);
   const maxLine = Math.max(...allLine, target||97);
@@ -4942,8 +5046,8 @@ function makeComboChart(canvasId, labels, barData, lineData, barLabel, lineLabel
       plugins: {
         legend: { labels: { color: '#000000', font: { size: 11 }, boxWidth: 12 } },
         tooltip: {
-          backgroundColor: '#1a1d27', borderColor: '#2e3350', borderWidth: 1,
-          titleColor: '#e8eaf0', bodyColor: '#000000',
+          backgroundColor: '#fffbe6', borderColor: '#d9c97a', borderWidth: 1,
+          titleColor: '#1a1a1a', bodyColor: '#1a1a1a', footerColor: '#1a1a1a',
           callbacks: {
             label: ctx2 => {
               const v = ctx2.parsed.y;
@@ -5050,8 +5154,8 @@ function makeParetoChart(canvasId, labels, barData) {
       plugins: {
         legend: { labels: { color: '#000000', font: { size: 11 }, boxWidth: 12 } },
         tooltip: {
-          backgroundColor: '#1a1d27', borderColor: '#2e3350', borderWidth: 1,
-          titleColor: '#e8eaf0', bodyColor: '#000000',
+          backgroundColor: '#fffbe6', borderColor: '#d9c97a', borderWidth: 1,
+          titleColor: '#1a1a1a', bodyColor: '#1a1a1a', footerColor: '#1a1a1a',
           callbacks: {
             label: ctx2 => {
               const v = ctx2.parsed.y;
@@ -5155,9 +5259,12 @@ function renderTabPageMonthly(tabIdx, tabData, tabCfg) {
 // deviceKeys: array of device strings to include (e.g. ['35A570mV'])
 // isMonthly: true = monthly/quarterly buckets, false = weekly
 // Returns array of same length as combined, each entry = avg WAT yield or null
-function computeWatYield(combined, deviceKeys, isMonthly) {
+// kind: undefined/'wat' = WAT Yield by RUN ON (red line); 'td' = WAT Yield by Test Date (orange line)
+function computeWatYield(combined, deviceKeys, isMonthly, kind) {
   if (!watYieldData || watYieldData.length === 0) return combined.map(() => null);
-  const rows = watYieldData.filter(r => deviceKeys.includes(r.device));
+  const rows = watYieldData.filter(r => deviceKeys.includes(r.device))
+    .map(r => kind === 'td' ? { runOn: r.testDate, yield: r.yield } : r)
+    .filter(r => r.runOn instanceof Date &amp;&amp; !isNaN(r.runOn) &amp;&amp; r.yield != null &amp;&amp; !isNaN(r.yield));
   if (rows.length === 0) return combined.map(() => null);
 
   function getISOWeek(d) {
@@ -5216,9 +5323,15 @@ function computeWatYield(combined, deviceKeys, isMonthly) {
       return avg(buckets[qk] || []);
     }
     // Match weekly &quot;26W17&quot; or &quot;W17&quot;
-    const wMatch = lbl.match(/^(?:\d{2})?W(\d{1,2})$/);
+    const wMatch = lbl.match(/^(\d{2})?W(\d{1,2})$/);
     if (wMatch) {
-      const wn = String(parseInt(wMatch[1])).padStart(2,'0');
+      const wn = String(parseInt(wMatch[2])).padStart(2,'0');
+      if (wMatch[1]) {
+        // Label carries the year (e.g. &quot;26W46&quot;): use exactly that ISO year.
+        // Do NOT fall back to the previous year, otherwise a week with no data yet
+        // (e.g. 2026-W46) would wrongly pick up last year's 2025-W46 values.
+        return avg(buckets[`${2000 + parseInt(wMatch[1])}-W${wn}`] || []);
+      }
       const now = new Date();
       for (let yr = now.getFullYear(); yr >= now.getFullYear()-1; yr--) {
         const wk = `${yr}-W${wn}`;
@@ -6127,6 +6240,8 @@ function _renderTabPageHTML(tabIdx, tabData, tabCfg, combined, labels, inputData
   requestAnimationFrame(() => {
     const watTrend = computeWatYield(combined, tabCfg.devices, isMonthly);
     const hasWat = watTrend.some(v => v != null);
+    const cpTdTrend = computeWatYield(combined, tabCfg.devices, isMonthly, 'td');
+    const hasCpTd = cpTdTrend.some(v => v != null);
     const hasInitYield = initCpYieldData &amp;&amp; initCpYieldData.some(v => v != null);
     // Build assumption yield flat line data based on labels (quarter detection)
     const assumptionLineData = labels.map(lbl => {
@@ -6138,9 +6253,10 @@ function _renderTabPageHTML(tabIdx, tabData, tabCfg, combined, labels, inputData
     makeComboChart(cpChartId, labels, inputData, cpYieldData,
       'Input (pcs)', 'Total Yield (%)', showTarget ? tabCfg.target : null,
       'rgba(74,124,255,0.5)', '#4a7cff', null,
-      hasWat ? watTrend : null, 'WAT Yield (%)', '#f9ca24',
-      hasInitYield ? initCpYieldData : null, 'Initial CP Yield (%)', '#9b59b6',
-      showAssumption &amp;&amp; assumptionLineData.some(v=>v!=null) ? assumptionLineData : null, 'Assumption Yield (%)', '#1a9a1a');
+      hasWat ? watTrend : null, 'WAT Yield (%)', '#e53935',
+      hasInitYield ? initCpYieldData : null, 'Initial CP Yield (%)', '#2ecc71',
+      showAssumption &amp;&amp; assumptionLineData.some(v=>v!=null) ? assumptionLineData : null, 'Assumption Yield (%)', '#1a9a1a',
+      hasCpTd ? cpTdTrend : null, 'WAT Yield by Test Date (%)', '#fb8c00');
 
     if (tabIdx === 2 &amp;&amp; tabData._byDevice) {
       // 50A: combined bar+3-line chart
@@ -6502,6 +6618,8 @@ function renderULLDTab() {
     // Compute ULLD WAT yield trend (device = 'ULLD')
     const ulldWatTrend = computeWatYield(combined, ['ULLD'], reportMode === 'monthly');
     const hasUlldWat   = ulldWatTrend.some(v => v != null);
+    const ulldCpTdTrend = computeWatYield(combined, ['ULLD'], reportMode === 'monthly', 'td');
+    const hasUlldCpTd   = ulldCpTdTrend.some(v => v != null);
 
     // Build assumption line for ULLD
     const ulldAssumptionLine = labels.map(lbl => {
@@ -6514,7 +6632,8 @@ function renderULLDTab() {
     // CP yield combo chart (Input bars + Final Yield line + CP Yield line + WAT Yield line)
     chartInstances[cpId] = makeULLDComboChart(cpId, labels, inputData, finalYData, cpYData,
       showUlldTarget ? TARGET_YIELD : null, hasUlldWat ? ulldWatTrend : null,
-      showUlldAssumption &amp;&amp; ulldAssumptionLine.some(v=>v!=null) ? ulldAssumptionLine : null);
+      showUlldAssumption &amp;&amp; ulldAssumptionLine.some(v=>v!=null) ? ulldAssumptionLine : null,
+      hasUlldCpTd ? ulldCpTdTrend : null);
 
     // Extra die (edge die) chart: dice(pcs) bars + dice Yield(%) line
     chartInstances[edgeId] = makeULLDEdgeChart(edgeId, labels, dicePcsData, diceYieldData);
@@ -6524,7 +6643,7 @@ function renderULLDTab() {
   });
 }
 
-function makeULLDComboChart(id, labels, barData, finalYData, cpYData, target, watYieldTrend, assumptionData) {
+function makeULLDComboChart(id, labels, barData, finalYData, cpYData, target, watYieldTrend, assumptionData, cpTdTrend) {
   const ctx = document.getElementById(id).getContext('2d');
 
   const datasets = [
@@ -6541,8 +6660,8 @@ function makeULLDComboChart(id, labels, barData, finalYData, cpYData, target, wa
     },
     {
       type: 'line', label: 'Initial CP Yield (%)', data: cpYData,
-      borderColor: '#9b59b6', backgroundColor: 'transparent',
-      borderWidth: 2, pointRadius: 4, pointStyle: 'rectRot', pointBackgroundColor: '#9b59b6',
+      borderColor: '#2ecc71', backgroundColor: 'transparent',
+      borderWidth: 2, pointRadius: 4, pointStyle: 'rectRot', pointBackgroundColor: '#2ecc71',
       yAxisID: 'yYield', tension: 0.3, order: 2, spanGaps: false
     }
   ];
@@ -6551,9 +6670,20 @@ function makeULLDComboChart(id, labels, barData, finalYData, cpYData, target, wa
   if (watYieldTrend &amp;&amp; watYieldTrend.some(v => v != null)) {
     datasets.push({
       type: 'line', label: 'WAT Yield (%)', data: watYieldTrend,
-      borderColor: '#f9ca24', backgroundColor: 'transparent',
+      borderColor: '#e53935', backgroundColor: 'transparent',
       borderWidth: 2,
-      pointRadius: 4, pointStyle: 'triangle', pointBackgroundColor: '#f9ca24',
+      pointRadius: 4, pointStyle: 'triangle', pointBackgroundColor: '#e53935',
+      yAxisID: 'yYield', tension: 0.1, order: 3, spanGaps: false
+    });
+  }
+
+  // WAT Yield by Test Date -- orange, square points
+  if (cpTdTrend &amp;&amp; cpTdTrend.some(v => v != null)) {
+    datasets.push({
+      type: 'line', label: 'WAT Yield by Test Date (%)', data: cpTdTrend,
+      borderColor: '#fb8c00', backgroundColor: 'transparent',
+      borderWidth: 2,
+      pointRadius: 4, pointStyle: 'rect', pointBackgroundColor: '#fb8c00',
       yAxisID: 'yYield', tension: 0.1, order: 3, spanGaps: false
     });
   }
@@ -6568,7 +6698,7 @@ function makeULLDComboChart(id, labels, barData, finalYData, cpYData, target, wa
     });
   }
 
-  const allYields = [...(finalYData||[]), ...(cpYData||[]), ...(watYieldTrend||[]), ...(assumptionData||[])].filter(v => v != null);
+  const allYields = [...(finalYData||[]), ...(cpYData||[]), ...(watYieldTrend||[]), ...(cpTdTrend||[]), ...(assumptionData||[])].filter(v => v != null);
 
   // Build annotations
   const annotations = {};
@@ -6728,8 +6858,8 @@ function makeEdgeDieChart(canvasId, labels, gainData, edgeYieldData, tabCfg) {
       plugins: {
         legend: { labels: { color: '#000000', font: { size: 11 }, boxWidth: 12 } },
         tooltip: {
-          backgroundColor: '#1a1d27', borderColor: '#2e3350', borderWidth: 1,
-          titleColor: '#e8eaf0', bodyColor: '#000000',
+          backgroundColor: '#fffbe6', borderColor: '#d9c97a', borderWidth: 1,
+          titleColor: '#1a1a1a', bodyColor: '#1a1a1a', footerColor: '#1a1a1a',
           callbacks: {
             label: ctx2 => {
               const v = ctx2.parsed.y;
@@ -6895,8 +7025,8 @@ function make50ACombinedEdgeChart(canvasId, labels, byDevData) {
           }
         },
         tooltip: {
-          backgroundColor: '#1a1d27', borderColor: '#2e3350', borderWidth: 1,
-          titleColor: '#e8eaf0', bodyColor: '#c8cad8',
+          backgroundColor: '#fffbe6', borderColor: '#d9c97a', borderWidth: 1,
+          titleColor: '#1a1a1a', bodyColor: '#1a1a1a', footerColor: '#1a1a1a',
           callbacks: {
             label: ctx2 => {
               if (ctx2.dataset.label === '_totalLabel') return '';
@@ -6962,6 +7092,8 @@ function makeULLDEdgeChart(id, labels, dicePcsData, diceYieldData) {
         legend: { position: 'bottom', labels: { font: { size: 11 } } },
         tooltip: {
           mode: 'index', intersect: false,
+          backgroundColor: '#fffbe6', borderColor: '#d9c97a', borderWidth: 1,
+          titleColor: '#1a1a1a', bodyColor: '#1a1a1a', footerColor: '#1a1a1a',
           callbacks: {
             label: ctx2 => {
               const v = ctx2.parsed.y;
@@ -8002,7 +8134,7 @@ function buildJSONPayload() {
     version:    'v13',
     dailyRaw:   dailyData  || [],
     watRaw:     watData ? Object.entries(watData).map(([lot,dev]) => ({ lot, dev })) : [],
-    watYieldRaw: (watYieldData||[]).map(r => ({ lot: r.lot, runOn: r.runOn.toISOString(), yield: r.yield, device: r.device })),
+    watYieldRaw: (watYieldData||[]).map(r => ({ lot: r.lot, runOn: r.runOn ? r.runOn.toISOString() : null, yield: r.yield, testDate: r.testDate ? r.testDate.toISOString() : null, device: r.device })),
     ulldYield:  ulldData  ? ulldData.yieldRows  : [],
     ulldDetail: ulldData  ? ulldData.detailRows : [],
     stripRaw,
@@ -8054,12 +8186,15 @@ function handleImportJSON(event) {
       // Merge dailyRaw
       if (Array.isArray(payload.dailyRaw) &amp;&amp; payload.dailyRaw.length > 0) {
         const existingLots = new Set((dailyData||[]).map(r => String(r['Lot Num']||'').trim()));
-        const newRows = payload.dailyRaw.filter(r => !existingLots.has(String(r['Lot Num']||'').trim()));
-        dailyData = [...newRows, ...(dailyData||[])];
+        const validRaw = payload.dailyRaw.filter(isValidDaily);
+        const skippedBad = payload.dailyRaw.length - validRaw.length;
+        if (skippedBad > 0) console.warn(`JSON dailyRaw: skipped ${skippedBad} invalid (non-Daily) rows`);
+        const newRows = validRaw.filter(r => !existingLots.has(String(r['Lot Num']||'').trim()));
+        dailyData = [...newRows, ...(dailyData||[]).filter(isValidDaily)];
         merged.daily = newRows.length;
         const dates = dailyData.map(r=>String(r['Test Date']||'').slice(0,10)).filter(Boolean).sort();
         const stD = document.getElementById('statusDaily');
-        stD.textContent = `✓ Daily: ${dailyData.length} rows (${dates[0]||''} ~ ${dates[dates.length-1]||''})`;
+        stD.textContent = `✓ Daily: ${dailyData.length} rows (${dates[0]||''} ~ ${dates[dates.length-1]||''})` + (skippedBad>0 ? ` — skipped ${skippedBad} invalid rows` : '');
         stD.className = 'file-status ok';
       }
 
@@ -8080,11 +8215,16 @@ function handleImportJSON(event) {
       if (Array.isArray(payload.watYieldRaw) &amp;&amp; payload.watYieldRaw.length > 0) {
         if (!watYieldData) watYieldData = [];
         const existingLots = new Set(watYieldData.map(r => r.lot));
-        payload.watYieldRaw.forEach(({ lot, runOn, yield: yld, device }) => {
+        payload.watYieldRaw.forEach(({ lot, runOn, yield: yld, testDate, device }) => {
           if (lot &amp;&amp; !existingLots.has(lot)) {
-            const d = new Date(runOn);
-            if (!isNaN(d)) {
-              watYieldData.push({ lot, runOn: d, yield: parseFloat(yld), device });
+            const d  = runOn ? new Date(runOn) : null;
+            const td = testDate ? new Date(testDate) : null;
+            const okY = yld != null &amp;&amp; !isNaN(parseFloat(yld));
+            const okW = okY &amp;&amp; d &amp;&amp; !isNaN(d);
+            const okC = okY &amp;&amp; td &amp;&amp; !isNaN(td);
+            if (okW || okC) {
+              watYieldData.push({ lot, runOn: okW ? d : null, yield: parseFloat(yld),
+                                  testDate: okC ? td : null, device });
               existingLots.add(lot);
             }
           }
@@ -8141,8 +8281,10 @@ function handleImportJSON(event) {
         closeDropModal();
       }
 
-      // Auto-generate report
-      if (dailyData &amp;&amp; dailyData.length > 0) {
+      // Auto-generate report (skipped while &quot;Import All&quot; is running: it generates once at the end)
+      if (_importAllRunning) {
+        // no-op
+      } else if (dailyData &amp;&amp; dailyData.length > 0) {
         generateReport();
       } else if (ulldData) {
         renderULLDTab();
@@ -8345,9 +8487,18 @@ function mergeNewStripData(newRows) {
   return { netAdded, duplicates, importedCount: newRows.length };
 }
 
+// Valid DailyReport row: Lot Num contains a letter (e.g. RK29148) and Test Date is an Excel serial / Date / YYYY-MM-DD string.
+// Rejects Strip-format rows (numeric Lot Num, 'YYYYMMDD-HH:MMSS' dates) that polluted older JSON files.
+function isValidDaily(r) {
+  if (!r) return false;
+  const l = r['Lot Num'], t = r['Test Date'];
+  if (l == null || !/[A-Za-z]/.test(String(l))) return false;
+  return typeof t === 'number' || t instanceof Date || /^\d{4}-\d{2}-\d{2}/.test(String(t||''));
+}
+
 function mergeNewDailyData(newRows) {
   const newLots = new Set(newRows.map(r => String(r['Lot Num']||'').trim()));
-  const filtered = (dailyData || []).filter(r => !newLots.has(String(r['Lot Num']||'').trim()));
+  const filtered = (dailyData || []).filter(r => isValidDaily(r) &amp;&amp; !newLots.has(String(r['Lot Num']||'').trim()));
   dailyData = [...filtered, ...newRows];
 }
 
@@ -9026,6 +9177,122 @@ async function exportPPT() {
     switchTab(activeTabIdx >= 0 ? activeTabIdx : 0);
   }
 }
+
+// ======================================================================
+// Import All: pick ONE folder -> the newest file of each kind is imported in order
+//   CP_Report_Data_*.json -> DailyReport_* -> WAT_(CP_)Summary_* -> ULLD_WAT_(CP_)Summary_*
+//   -> ULLD_DataBase_* -> StripTest_Summary_*   then the report is generated (Weekly / Monthly toggle)
+// ======================================================================
+let _importAllRunning = false;
+const IMPORT_ALL_STEPS = [
+  { key: 'json',     label: 'JSON (history)',    re: /^CP_Report_Data.*\.json$/i,                  inputId: 'inputJSON',        statusId: 'statusJSON' },
+  { key: 'daily',    label: 'DailyReport',       re: /^DailyReport.*\.xlsx?$/i,                    inputId: 'inputDailyReport', statusId: 'statusDaily' },
+  { key: 'wat',      label: 'WAT Summary',       re: /^WAT_(CP_)?Summary.*\.(xlsx|csv)$/i,         inputId: 'inputWAT',         statusId: 'statusWAT' },
+  { key: 'ulld_wat', label: 'ULLD WAT Summary',  re: /^ULLD_WAT_(CP_)?Summary.*\.(xlsx|csv)$/i,    inputId: 'inputULLDWAT',     statusId: 'statusULLDWAT' },
+  { key: 'ulld',     label: 'ULLD DataBase',     re: /^ULLD_Data_?Base.*\.xlsx?$/i,                inputId: 'inputULLD',        statusId: 'statusULLD' },
+  { key: 'strip',    label: 'Strip Test',        re: /^StripTest_Summary.*\.xlsx?$/i,              inputId: 'inputStrip',       statusId: 'statusStrip' },
+];
+
+function openImportAllFolder() {
+  if (_importAllRunning) return;
+  document.getElementById('inputImportAll').click();
+}
+
+// newest file = latest YYYYMMDD[HHMMSS] in the name; a CP version of WAT/ULLD-WAT summaries wins a tie; then lastModified
+function _importAllPickLatest(list) {
+  const keyOf = f => {
+    const m = f.name.match(/(\d{8})[_-]?(\d{6})?/);
+    return [m ? m[1] : '00000000', /_CP_/i.test(f.name) ? 1 : 0, m &amp;&amp; m[2] ? m[2] : '000000', f.lastModified || 0];
+  };
+  return list.slice().sort((a, b) => {
+    const ka = keyOf(a), kb = keyOf(b);
+    for (let i = 0; i < ka.length; i++) {
+      if (ka[i] === kb[i]) continue;
+      return ka[i] < kb[i] ? 1 : -1;      // descending
+    }
+    return 0;
+  })[0] || null;
+}
+
+function _importAllOne(step, file) {
+  return new Promise(resolve => {
+    const inp = document.getElementById(step.inputId);
+    const st = document.getElementById(step.statusId);
+    if (st) st.className = 'file-status';
+    try {
+      const dt = new DataTransfer();
+      dt.items.add(file);
+      inp.files = dt.files;
+      inp.dispatchEvent(new Event('change', { bubbles: true }));
+    } catch (e) { return resolve({ ok: false, msg: e.message }); }
+    const t0 = Date.now();
+    const timer = setInterval(() => {
+      const cls = st ? st.className : '';
+      if (/\bok\b/.test(cls))       { clearInterval(timer); resolve({ ok: true,  msg: st.textContent }); }
+      else if (/\berr\b/.test(cls)) { clearInterval(timer); resolve({ ok: false, msg: st.textContent }); }
+      else if (Date.now() - t0 > 180000) { clearInterval(timer); resolve({ ok: false, msg: 'Timeout (3 min)' }); }
+    }, 150);
+  });
+}
+
+function _importAllRender(rows, footerHtml) {
+  const box = document.getElementById('importAllList');
+  const icon = { wait: '&amp;#9675;', run: '&amp;#8987;', ok: '&amp;#10003;', err: '&amp;#10007;', none: '&amp;ndash;' };
+  const color = { wait: '#7a8a86', run: '#1565a8', ok: '#126c5a', err: '#b3261e', none: '#9aa5a1' };
+  const esc = s => String(s).replace(/[&amp;<>&quot;]/g, c => ({ '&amp;': '&amp;amp;', '<': '&amp;lt;', '>': '&amp;gt;', '&quot;': '&amp;quot;' }[c]));
+  box.innerHTML = rows.map(r =>
+    `<div style=&quot;display:grid;grid-template-columns:22px 150px 1fr;gap:6px;padding:4px 0;border-bottom:1px solid #e3ece8;font-size:12px;&quot;>` +
+    `<span style=&quot;color:${color[r.state]};font-weight:700;&quot;>${icon[r.state]}</span>` +
+    `<b>${esc(r.label)}</b>` +
+    `<span style=&quot;color:${color[r.state]};word-break:break-all;&quot;>${esc(r.text)}</span></div>`).join('');
+  document.getElementById('importAllFooter').innerHTML = footerHtml || '';
+}
+
+async function handleImportAll(event) {
+  const all = Array.from(event.target.files || []);
+  event.target.value = '';
+  if (!all.length || _importAllRunning) return;
+  // only files in the picked folder or one level below (avoid digging through big sub-trees)
+  const files = all.filter(f => (f.webkitRelativePath || f.name).split('/').length <= 3);
+  const rows = IMPORT_ALL_STEPS.map(step => {
+    const file = _importAllPickLatest(files.filter(f => step.re.test(f.name)));
+    return { step, file, label: step.label, state: file ? 'wait' : 'none', text: file ? file.name : 'not found in folder' };
+  });
+  const folderName = ((all[0].webkitRelativePath || '').split('/')[0]) || 'folder';
+  document.getElementById('importAllTitle').textContent = 'Import All - ' + folderName;
+  const overlay = document.getElementById('importAllOverlay');
+  overlay.classList.remove('hidden');
+  if (!rows.some(r => r.file)) {
+    _importAllRender(rows, '<div style=&quot;color:#b3261e;font-size:12px;margin:8px 0;&quot;>No importable file found (CP_Report_Data_*.json, DailyReport_*, WAT_Summary_*, ULLD_WAT_Summary_*, ULLD_DataBase_*, StripTest_Summary_*).</div>' +
+      '<div class=&quot;modal-btns&quot;><button class=&quot;btn-exclude&quot; onclick=&quot;closeImportAll()&quot;>Close</button></div>');
+    return;
+  }
+  _importAllRunning = true;
+  _importAllRender(rows, '');
+  let nOk = 0, nErr = 0;
+  for (const r of rows) {
+    if (!r.file) continue;
+    r.state = 'run'; r.text = 'Loading ' + r.file.name + ' ...';
+    _importAllRender(rows, '');
+    await new Promise(res => setTimeout(res, 30));
+    const res = await _importAllOne(r.step, r.file);
+    r.state = res.ok ? 'ok' : 'err';
+    r.text = r.file.name + (res.msg ? '  -  ' + res.msg.replace(/^[^A-Za-z0-9]+/, '') : '');
+    if (res.ok) nOk++; else nErr++;
+    _importAllRender(rows, '');
+  }
+  _importAllRunning = false;
+  if (nErr === 0 &amp;&amp; nOk > 0) {
+    closeImportAll();
+    await generateReport();
+  } else {
+    _importAllRender(rows,
+      `<div style=&quot;font-size:12px;margin:8px 0;color:#b3261e;&quot;>${nErr} file(s) failed to import.</div>` +
+      `<div class=&quot;modal-btns&quot;><button class=&quot;btn-exclude&quot; onclick=&quot;closeImportAll()&quot;>Close</button>` +
+      (nOk > 0 ? `<button class=&quot;btn-include&quot; onclick=&quot;closeImportAll();generateReport();&quot;>Generate Report anyway</button>` : '') + `</div>`);
+  }
+}
+function closeImportAll() { document.getElementById('importAllOverlay').classList.add('hidden'); }
 
 const DROP_CFG = {
   daily:    { title:'📂 Import DailyReport',      sub:'DailyReport_*.xls / *.xlsx',          accept:'.xls,.xlsx', inputId:'inputDailyReport' },
@@ -9870,10 +10137,15 @@ document.getElementById('btnMergeCPSummary').addEventListener('click', function(
 });
 
 // ── Logger ───────────────────────────────────────────────────
+let _logScrollQueued = false;
 const log = (msg) => {
     const div = document.getElementById('debugLog');
-    div.innerHTML += `<div>> ${msg}</div>`;
-    div.scrollTop = div.scrollHeight;
+    // insertAdjacentHTML appends in O(1); "innerHTML +=" re-parses the whole (growing) log every time
+    div.insertAdjacentHTML('beforeend', `<div>> ${msg}</div>`);
+    if (!_logScrollQueued) {
+        _logScrollQueued = true;
+        requestAnimationFrame(() => { div.scrollTop = div.scrollHeight; _logScrollQueued = false; });
+    }
 };
 
 // ── Colour & marker palette ──────────────────────────────────
@@ -9939,6 +10211,7 @@ document.getElementById('mappingFileGen').addEventListener('change', function(e)
 document.getElementById('watLogFolder').addEventListener('change', function(e) {
     const files = Array.from(e.target.files);
     watLotFiles = {};
+    watParseCache.clear();
     files.forEach(file => {
         const parts = file.webkitRelativePath.split('/');
         if (parts.length < 2) return;
@@ -10108,6 +10381,32 @@ async function parseDIF(file) {
 }
 
 // ── Generate Summary ─────────────────────────────────────────
+// Parsed-log cache: re-generating (e.g. after importing the CP DailyReport) must NOT re-read / re-parse the same qc9 + dif files.
+const watParseCache = new Map();
+const _fileSig = f => f.name + '|' + f.size + '|' + f.lastModified;
+async function getParsedLot(lot) {
+    const f = watLotFiles[lot];
+    const key = lot + '|' + _fileSig(f.qc9) + '|' + _fileSig(f.dif);
+    let hit = watParseCache.get(key);
+    if (!hit) {
+        hit = { qc9: await parseQC9(f.qc9), dif: await parseDIF(f.dif) };
+        watParseCache.set(key, hit);
+    }
+    return hit;
+}
+// Lot lookup in a DailyReport array: Map index instead of Array.find per lot (first match wins, same as find)
+const _drIdx = new WeakMap();
+function drFind(arr, lot) {
+    let m = _drIdx.get(arr);
+    if (!m || m._n !== arr.length) {
+        m = new Map();
+        arr.forEach(d => { if (!m.has(d.lotNum)) m.set(d.lotNum, d); });
+        m._n = arr.length;
+        _drIdx.set(arr, m);
+    }
+    return m.get(lot);
+}
+
 document.getElementById('btnGenerateSummary').addEventListener('click', async function() {
     const btn = this;
     btn.disabled = true;
@@ -10117,14 +10416,29 @@ document.getElementById('btnGenerateSummary').addEventListener('click', async fu
     const progressMsg = document.getElementById('importMsg');
     progressDiv.style.display = 'block';
     const validLots = Object.keys(watLotFiles).filter(l => watLotFiles[l].qc9 && watLotFiles[l].dif).sort();
+    // Read + parse every lot once (8 in parallel to hide file-read latency). Already-parsed lots come from the cache.
+    {
+        let next = 0, done = 0;
+        const worker = async () => {
+            while (next < validLots.length) {
+                const l = validLots[next++];
+                await getParsedLot(l);
+                done++;
+                if (done % 10 === 0 || done === validLots.length) {
+                    progressMsg.textContent = `Reading logs ${done}/${validLots.length} ...`;
+                    progressBar.style.width = `${Math.round(done / validLots.length * 90)}%`;
+                }
+            }
+        };
+        await Promise.all(Array.from({ length: Math.min(8, validLots.length) }, worker));
+    }
     const rows = [];
     const difParams = ['IR(18V)', 'IR', 'IR(22V)', 'BVR(500uA)', 'BVR(5mA)', 'BVR(10mA)', 'Vf(50mA)', 'Vf(260mA)', 'Vf(3A)'];
     for (let i = 0; i < validLots.length; i++) {
         const lot = validLots[i];
         progressMsg.textContent = `Processing ${lot} (${i+1}/${validLots.length})...`;
         progressBar.style.width = `${Math.round((i / validLots.length) * 100)}%`;
-        const qc9 = await parseQC9(watLotFiles[lot].qc9);
-        const dif = await parseDIF(watLotFiles[lot].dif);
+        const { qc9, dif } = await getParsedLot(lot);   // cached
         const mappingEntry = genMappingData.find(m => m.PartNo === qc9.partNo3);
         let deviceMapping = mappingEntry ? mappingEntry.Device : '';
         const epi = mappingEntry ? mappingEntry.EPI : '';
@@ -10132,7 +10446,7 @@ document.getElementById('btnGenerateSummary').addEventListener('click', async fu
 
         // Cross-check with CP DailyReport (if loaded)
         if (dailyReportData.length > 0) {
-            const drEntry = dailyReportData.find(d => d.lotNum === lot);
+            const drEntry = drFind(dailyReportData, lot);
             if (drEntry) {
                 // Build device key from DailyReport: Type(A) + Type(mV) normalised
                 const drDevice = drEntry.typeA + drEntry.typeMV;
@@ -10159,7 +10473,7 @@ document.getElementById('btnGenerateSummary').addEventListener('click', async fu
             }
         }
         // CP Yield and Yield gap
-        const drEntry2 = dailyReportData.length > 0 ? dailyReportData.find(d => d.lotNum === lot) : null;
+        const drEntry2 = dailyReportData.length > 0 ? drFind(dailyReportData, lot) : null;
         const cpYieldStr = drEntry2 ? drEntry2.cpYield : '';
         const watYield = parseFloat(qc9.yieldPct);
         const cpYield  = parseFloat(cpYieldStr);
@@ -10191,9 +10505,10 @@ document.getElementById('btnGenerateSummary').addEventListener('click', async fu
     checkGenReady();  // restore correct label
 });
 
-function buildSummaryXLSX(rows, filenameOverride) {
+// forceCp: true when the caller already built CP columns (WAT Yield / CP Yield / Yield gap) into rows
+function buildSummaryXLSX(rows, filenameOverride, forceCp) {
     const wb = XLSX.utils.book_new();
-    const hasCp = (dailyReportData && dailyReportData.length > 0) ||
+    const hasCp = forceCp === true || (dailyReportData && dailyReportData.length > 0) ||
         (summaryData.length > 0 &&
          Object.keys(summaryData[0]).some(k =>
              ['CP Yield','WAT Yield','Yield gap'].includes(k.trim())
@@ -10445,7 +10760,7 @@ document.getElementById('btnGenerateCP').addEventListener('click', function() {
         const sMap = {};
         for (const k of Object.keys(s)) sMap[k.trim()] = s[k];
         const lot = (sMap['Lot no.'] || sMap['Lot No.'] || sMap['LOT NO'] || '').toString().trim();
-        const drEntry = dailyReportDataPlot.find(d => d.lotNum === lot);
+        const drEntry = drFind(dailyReportDataPlot, lot);
         let deviceMapping;
         if (drEntry) {
             deviceMapping = drEntry.typeA + drEntry.typeMV;
@@ -10482,7 +10797,7 @@ document.getElementById('btnGenerateCP').addEventListener('click', function() {
         delete cleanRow['Yield(%)'];
         return cleanRow;
     });
-    buildSummaryXLSX(rows, `WAT_CP_Summary_${yyyymmdd}.xlsx`);
+    buildSummaryXLSX(rows, `WAT_CP_Summary_${yyyymmdd}.xlsx`, true);
     notifyCPSummaryGenerated(rows, `WAT_CP_Summary_${yyyymmdd}.xlsx`);
     log(`[CP] WAT_CP_Summary_${yyyymmdd}.xlsx done.`);
 });
@@ -10711,6 +11026,9 @@ document.getElementById('btnGenerate').addEventListener('click', function() {
         datasets.push({ label: '100% Target', data: [{ x: globalMin, y: 100 }, { x: globalMax, y: 100 }],
                         type: 'line', borderColor: 'red', borderDash: [5, 5], pointRadius: 0, fill: false, tension: 0 });
     }
+    { const maDays = watMaDays('maSelectToggle', 'maSelect');
+      if (maDays && isTimeX) log(`Moving average ${maDays}d: ${watAddMovingAverage(datasets, maDays)} line(s)`);
+      else if (maDays) log('Moving average needs a timeline X axis (RUN ON / Test Date) - skipped.'); }
     document.getElementById('chartTitle').textContent = `${dev} — ${yAxisLabel}`;
     renderChart(datasets, dev, yAxisLabel, isYield, isTimeX);
 });
@@ -10725,6 +11043,60 @@ function parseDate(s) {
     const d = new Date(`${yr}-${mo}-${dy}T${hr}:${mi}:${se}`);
     return isNaN(d.getTime()) ? null : d;
 }
+
+// -- Moving average (shared by LLD / ULLD WAT Monitor) --------------------------
+// For every scatter series: bucket the points by calendar day, then for EVERY calendar day between the first and
+// last data day average all points of the N days ending on that day (trailing window; N = 1 gives the daily mean).
+// A continuous daily series + monotone cubic interpolation gives a smooth curve (no overshoot, no zig-zag).
+function watMaDays(toggleId, selectId) {
+    const t = document.getElementById(toggleId), s = document.getElementById(selectId);
+    return (t && t.checked && s) ? (parseInt(s.value) || 0) : 0;
+}
+function watAddMovingAverage(datasets, days) {
+    days = parseInt(days) || 0;
+    if (days < 1) return 0;
+    const DAY = 86400000;
+    const dayIdx = d => { const t = new Date(d); t.setHours(0, 0, 0, 0); return Math.round(t.getTime() / DAY); };
+    const added = [];
+    datasets.forEach(ds => {
+        if (ds.type === 'line' || ds.isMovingAvg) return;           // skip the 100% target line etc.
+        const pts = (ds.data || []).filter(p => p && p.x instanceof Date && !isNaN(p.x) && Number.isFinite(p.y));
+        if (pts.length < 2) return;
+        const byDay = new Map();
+        pts.forEach(p => {
+            const k = dayIdx(p.x);
+            const b = byDay.get(k) || { s: 0, n: 0 };
+            b.s += p.y; b.n++; byDay.set(k, b);
+        });
+        const keys = [...byDay.keys()].sort((a, b) => a - b);
+        const out = [];
+        for (let k = keys[0]; k <= keys[keys.length - 1]; k++) {
+            let sum = 0, n = 0;
+            for (let j = 0; j < days; j++) { const b = byDay.get(k - j); if (b) { sum += b.s; n += b.n; } }
+            if (!n) continue;                                        // no data in the window (only possible for short windows)
+            const x = new Date(k * DAY); x.setHours(12, 0, 0, 0);
+            out.push({ x, y: Math.round(sum / n * 10000) / 10000, ma: true, n });
+        }
+        added.push({
+            label: `${ds.label} ${days}d MA`, data: out, type: 'line',
+            borderColor: ds.borderColor, backgroundColor: 'transparent',
+            borderWidth: 3, pointRadius: 0, pointHoverRadius: 4,
+            cubicInterpolationMode: 'monotone', tension: 0.4, fill: false,
+            spanGaps: true, isMovingAvg: true, order: 0
+        });
+    });
+    added.forEach(d => datasets.push(d));
+    return added.length;
+}
+// toggle / window changes re-draw the current chart
+function _watMaWire(toggleId, selectId, chartGetter, btnId) {
+    const t = document.getElementById(toggleId), s = document.getElementById(selectId);
+    const sync = () => { s.disabled = !t.checked; };
+    const redraw = () => { sync(); if (chartGetter()) document.getElementById(btnId).click(); };
+    t.addEventListener('change', redraw); s.addEventListener('change', redraw); sync();
+}
+_watMaWire('maSelectToggle', 'maSelect', () => chartInstance, 'btnGenerate');
+_watMaWire('ulldMaToggle', 'ulldMaSelect', () => ulldChartInst, 'ulldBtnGenerate');
 
 function getAutoYScale(datasets, isYield) {
     if (!isYield) return {};
@@ -10884,82 +11256,278 @@ let hmLogMeta = { productModel: null, limits: {} };
 // Limit rows: start with ≥2 commas, contain NO letters, have at least one digit,
 //             every non-empty cell is a valid number.
 // Order preserved: first such row = HighLimit, second = LowLimit.
+// ======================================================================
+// Test-log helpers (limits + header are read from the CP test log itself)
+// Supports every log layout (e.g. RK full 19-item version, RK simplified
+// 15-item version, RP/ULLD). Columns are matched by POSITION, because the
+// merged CSV keeps the log's column order (Serial#,Site#,Bin#,SBin#,XAdr,YAdr,tests...).
+// ======================================================================
+const HM_AUTO = "__AUTO__";
+const HM_AUTO_SKIP = /^(test time|contact)/i;   // not heatmapped in "Auto (all items)" mode
+
+function hmSplitCsvLine(line) {
+  const out = []; let cell = "", q = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (q) {
+      if (ch === '"' && line[i + 1] === '"') { cell += '"'; i++; }
+      else if (ch === '"') q = false;
+      else cell += ch;
+    } else if (ch === '"') q = true;
+    else if (ch === ",") { out.push(cell); cell = ""; }
+    else cell += ch;
+  }
+  out.push(cell);
+  return out;
+}
+
+// "B13_IGSS2F(6)" / "\"B13_IGSS2F(6)\"" / "IGSS2F"  ->  "igss2f"
+function hmNormName(s) {
+  return String(s == null ? "" : s).replace(/["']/g, "").replace(/\(\s*\d+\s*\)\s*$/, "")
+    .replace(/^\s*B\d+_/i, "").replace(/\s+/g, " ").trim().toLowerCase();
+}
+
+// Data rows start right after the "Serial#,Site#,Bin#,..." row (fallback: line 35)
+function hmFindDataStart(lines) {
+  for (let i = 0; i < Math.min(lines.length, 120); i++) {
+    if (/^\s*Serial#/i.test(lines[i])) return i + 1;
+  }
+  return 35;
+}
+
 function parseLogMeta(rawText) {
-  const meta = { productModel: null, limits: {} };
-  const lines = rawText.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n").replace(/\r/g, "\n").split("\n");
+  const meta = { productModel: null, lotId: null, limits: {}, byIndex: [], rawNames: [], units: [], nCols: 0, nLimited: 0 };
+  const lines = String(rawText || "").replace(/^\uFEFF/, "").replace(/\r\n/g, "\n").replace(/\r/g, "\n").split("\n");
 
-  // 1. Production ID
-  for (let i = 0; i < Math.min(40, lines.length); i++) {
-    const m = lines[i].match(/Production\s+ID\s*:\s*(\S+)/i);
-    if (m) {
-      meta.productModel = m[1].trim().replace(/_\d+[A-Za-z]+$/, "");
-      break;
-    }
+  // 1. Production ID / Lot ID
+  for (let i = 0; i < Math.min(60, lines.length); i++) {
+    let m = lines[i].match(/Production\s+ID\s*:\s*(\S+)/i);
+    if (m && !meta.productModel) meta.productModel = m[1].trim().replace(/_\d+[A-Za-z]+$/, "");
+    m = lines[i].match(/^\s*Lot\s+ID\s*:\s*(\S+)/i);
+    if (m && !meta.lotId) meta.lotId = m[1].trim();
   }
 
-  // 2. Find test-item column-name row ("NAME(digits)" tokens)
-  let colHeaderIdx = -1;
-  let colNames = [];
-  for (let i = 25; i < Math.min(lines.length, 60); i++) {
-    if (/[A-Za-z_]\w*\(\d+\)/.test(lines[i])) {
-      colHeaderIdx = i;
-      colNames = lines[i].split(",").map(c =>
-        c.trim().replace(/\s*\(\d+\)\s*$/, "").trim()
-      );
-      break;
-    }
+  // 2. Test-item name row:  ,,,,,,Contact(1),Contact(2),...   (quoted names allowed)
+  let nameIdx = -1;
+  for (let i = 10; i < Math.min(lines.length, 150); i++) {
+    const ln = lines[i];
+    if (/^\s*,{2,}/.test(ln) && (ln.match(/\(\s*\d+\s*\)/g) || []).length >= 3) { nameIdx = i; break; }
   }
-  if (colHeaderIdx < 0 || !colNames.length) return meta;
+  if (nameIdx < 0) return meta;
+  const tok = hmSplitCsvLine(lines[nameIdx]).map(t => t.replace(/["']/g, "").trim());
+  let last = tok.length - 1;
+  while (last >= 0 && tok[last] === "") last--;
+  meta.nCols = last + 1;
+  meta.rawNames = tok.slice(0, meta.nCols);
 
-  // 3. Collect the first two pure-numeric limit rows after the column-name row
-  function isPureNumericLimitRow(line) {
-    if (!/^,{2,}/.test(line)) return false;
-    if (/[A-Za-z]/.test(line)) return false;
-    if (!/[0-9]/.test(line)) return false;
-    for (const cell of line.split(",")) {
-      const v = cell.trim();
+  // 3. unit/condition row (text) + the first two numeric limit rows (1st = High, 2nd = Low)
+  const NUM = /^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i;
+  const isLimitRow = (ln) => {
+    if (!/^\s*,{2,}/.test(ln)) return false;
+    let n = 0;
+    for (const c of hmSplitCsvLine(ln)) {
+      const v = c.trim();
       if (v === "") continue;
-      if (!Number.isFinite(parseFloat(v))) return false;
+      if (!NUM.test(v)) return false;
+      n++;
     }
-    return true;
-  }
-
+    return n > 0;
+  };
   const limitRows = [];
-  for (let i = colHeaderIdx + 1; i < Math.min(colHeaderIdx + 12, lines.length); i++) {
-    const raw = lines[i];
-    if (!raw.trim()) continue;
-    if (/^\d/.test(raw)) break;
-    if (isPureNumericLimitRow(raw)) {
-      limitRows.push(raw.split(","));
-      if (limitRows.length === 2) break;
-    }
+  for (let i = nameIdx + 1; i < Math.min(nameIdx + 14, lines.length); i++) {
+    const ln = lines[i];
+    if (!ln.trim()) continue;
+    if (/^\s*Serial#/i.test(ln) || /^\d/.test(ln)) break;
+    if (isLimitRow(ln)) { limitRows.push(hmSplitCsvLine(ln)); if (limitRows.length === 2) break; }
+    else if (!meta.units.length && /^\s*,{2,}/.test(ln)) meta.units = hmSplitCsvLine(ln).map(t => t.replace(/["']/g, "").trim());
   }
-  if (limitRows.length < 1) return meta;
+  const hiRow = limitRows[0] || [];
+  const loRow = limitRows.length > 1 ? limitRows[1] : (limitRows[0] || []);
 
-  // Row order in dlog: [0] = HighLimit, [1] = LowLimit
-  const hiRow = limitRows[0];
-  const loRow = limitRows.length > 1 ? limitRows[1] : limitRows[0];
-
-  // 4. Map every named column to [lo, hi]
-  for (let ci = 0; ci < colNames.length; ci++) {
-    const name = colNames[ci];
-    if (!name || name.length < 2) continue;
-    const hiVal = parseFloat((hiRow[ci] || "").trim());
-    const loVal = parseFloat((loRow[ci] || "").trim());
-    const hiOk = Number.isFinite(hiVal);
-    const loOk = Number.isFinite(loVal);
-    if (!hiOk && !loOk) continue;
-    if (hiOk && loOk) {
-      if (hiVal === loVal) continue;
-      meta.limits[name] = [Math.min(loVal, hiVal), Math.max(loVal, hiVal)];
-    } else if (hiOk) {
-      meta.limits[name] = [null, hiVal];
-    } else {
-      meta.limits[name] = [loVal, null];
+  // 4. one entry per column (index == merged-CSV column index)
+  const toNum = (t) => { const v = String(t == null ? "" : t).trim(); return NUM.test(v) ? parseFloat(v) : null; };
+  for (let ci = 6; ci < meta.nCols; ci++) {
+    const raw = meta.rawNames[ci];
+    const hiV = toNum(hiRow[ci]), loV = toNum(loRow[ci]);
+    let lim = null;
+    if (hiV != null && loV != null) { if (hiV !== loV) lim = [Math.min(loV, hiV), Math.max(loV, hiV)]; }
+    else if (hiV != null) lim = [null, hiV];
+    else if (loV != null) lim = [loV, null];
+    meta.byIndex[ci] = { idx: ci, raw, norm: hmNormName(raw), lim };
+    if (lim) {
+      meta.nLimited++;
+      const nm = raw.replace(/\(\s*\d+\s*\)\s*$/, "").trim();
+      if (nm && !(nm in meta.limits)) meta.limits[nm] = lim;
     }
   }
   return meta;
 }
+
+// Limits [lo|null, hi|null] for a column of the merged CSV (or null)
+function hmLookupLimits(meta, headers, col) {
+  if (!meta || !meta.byIndex || !meta.byIndex.length || !headers) return null;
+  const idx = headers.indexOf(col);
+  const n = hmNormName(col);
+  const named = meta.byIndex.filter(e => e && e.norm === n);
+  // 1) by position (header has the same layout as the log)
+  if (idx >= 6 && meta.byIndex[idx] && headers.length === meta.nCols) {
+    // a re-ordered custom header whose name points to ONE other column wins over position
+    if (!(named.length === 1 && named[0].idx !== idx)) return meta.byIndex[idx].lim || null;
+  }
+  // 2) by name (only when unambiguous)
+  if (named.length === 1) return named[0].lim || null;
+  return null;
+}
+
+// Does the built-in preset header describe this log's columns?
+function hmPresetMatchesLog(presetCols, meta) {
+  if (!meta || !meta.nCols || presetCols.length !== meta.nCols) return false;
+  for (let i = 6; i < meta.nCols; i++) {
+    const a = hmNormName(presetCols[i]), b = hmNormName(meta.rawNames[i]);
+    if (a !== b && !a.startsWith(b) && !b.startsWith(a)) return false;
+  }
+  return true;
+}
+
+// Build the merged-CSV header from the log's own test-item names
+// (same naming as the built-in presets: VZ0_5V / VZ0_20V / VZ0, Contact(1..4), ...)
+function hmDeriveHeader(meta) {
+  const coord = ["Wafer_ID", "Serial", "HB", "SB", "X", "Y"];
+  const items = [];
+  for (let i = 6; i < meta.nCols; i++) {
+    const raw = (meta.rawNames[i] || "").trim();
+    const sm = raw.match(/\(\s*(\d+)\s*\)\s*$/);
+    const base0 = raw.replace(/\(\s*\d+\s*\)\s*$/, "").trim();
+    const base = base0.replace(/^B\d+_/i, "") || base0 || ("COL" + i);
+    items.push({ i, seq: sm ? sm[1] : "", base, unit: (meta.units[i] || "") });
+  }
+  const groups = {};
+  items.forEach(it => { (groups[it.base.toLowerCase()] = groups[it.base.toLowerCase()] || []).push(it); });
+  Object.values(groups).forEach(g => {
+    if (g.length < 2) { g[0].name = g[0].base; return; }
+    g.forEach(it => {
+      const m = it.unit.match(/(?:>=|=>|>)\s*([-+]?\d*\.?\d+)\s*([A-Za-z%]*)/);
+      it.suffix = m ? "_" + m[1] + m[2] : null;
+    });
+    const noSuffix = g.filter(it => !it.suffix);
+    const anySuffix = g.some(it => it.suffix);
+    g.forEach(it => {
+      if (it.suffix) it.name = it.base + it.suffix;
+      else if (anySuffix && noSuffix.length === 1) it.name = it.base;
+      else it.name = it.seq !== "" ? it.base + "(" + it.seq + ")" : it.base;
+    });
+  });
+  const seen = new Set();
+  items.forEach(it => {
+    let nm = it.name, k = 2;
+    while (seen.has(nm.toLowerCase())) nm = it.name + "_" + (k++);
+    it.name = nm; seen.add(nm.toLowerCase());
+  });
+  return coord.concat(items.map(it => it.name));
+}
+
+// Header for one lot: built-in preset when it fits the log, otherwise derived from the log
+function hmHeaderForLot(lotNo, rawText) {
+  const base = autoHeaderLine(lotNo);          // { line, label: 'LLD' | 'ULLD' } by lot prefix
+  let meta = null;
+  try { meta = parseLogMeta(rawText || ""); } catch (e) { console.error("[parseLogMeta]", e); }
+  if (!meta || !meta.nCols) return { line: base.line, label: base.label, source: "preset", meta };
+  const presetCols = base.line.split(",").map(s => s.trim());
+  if (hmPresetMatchesLog(presetCols, meta)) return { line: base.line, label: base.label, source: "preset", meta };
+  return { line: hmDeriveHeader(meta).join(","), label: base.label, source: "log", meta };
+}
+
+// Merge raw log files ([{name,text}], already sorted) into one CSV text
+function hmMergeLogTexts(lotNo, files, manualHeaderLine) {
+  const firstRaw = files.length ? files[0].text : "";
+  const hdr = hmHeaderForLot(lotNo, firstRaw);
+  const headerLine = manualHeaderLine || hdr.line;
+  const mergedLines = [headerLine];
+  let rows = 0;
+  for (const f of files) {
+    const base = String(f.name).replace(/\.[^.]+$/, "");
+    const waferId = base.length >= 10 ? base.substring(8, 10) : base;
+    const lines = String(f.text).replace(/^\uFEFF/, "").split(/\n/);
+    for (let r = hmFindDataStart(lines); r < lines.length; r++) {
+      const raw = lines[r].replace(/\r$/, "");
+      if (!raw.trim()) continue;
+      const comma = raw.indexOf(",");
+      mergedLines.push(comma >= 0 ? waferId + raw.slice(comma) : waferId);
+      rows++;
+    }
+  }
+  return {
+    csv: mergedLines.join("\r\n") + "\r\n", headerLine, label: hdr.label,
+    source: manualHeaderLine ? "manual" : hdr.source, meta: hdr.meta, rows,
+    nItems: hdr.meta && hdr.meta.nCols ? hdr.meta.nCols - 6 : null
+  };
+}
+
+// ---- Batch helpers ---------------------------------------------------
+function hmRecRange(records, col) {
+  let lo = Infinity, hi = -Infinity;
+  for (const r of records) { const v = r.Extra[col]; if (v != null && Number.isFinite(v)) { if (v < lo) lo = v; if (v > hi) hi = v; } }
+  return Number.isFinite(lo) ? [lo, hi] : [0, 1];
+}
+function hmResolveRange(lim, records, col) {
+  if (!lim) return null;
+  let [lo, hi] = lim;
+  if (lo == null || hi == null) {
+    const [dl, dh] = hmRecRange(records, col);
+    if (lo == null) lo = dl;
+    if (hi == null) hi = dh;
+  }
+  if (!Number.isFinite(lo) || !Number.isFinite(hi) || lo === hi) return null;
+  if (lo > hi) { const t = lo; lo = hi; hi = t; }
+  return [lo, hi];
+}
+// What to draw for one lot.  selectedCol === HM_AUTO -> every item that has limits in the log
+function hmBatchPlan(records, headers, meta, selectedCol, presets) {
+  const items = [], skipped = [];
+  if (selectedCol === HM_AUTO) {
+    headers.filter(h => h && !coordCols.has(h) && records.some(r => r.Extra[h] != null)).forEach(col => {
+      if (HM_AUTO_SKIP.test(hmNormName(col))) { skipped.push(col); return; }
+      const rng = hmResolveRange(hmLookupLimits(meta, headers, col), records, col);
+      if (rng) items.push({ col, lo: rng[0], hi: rng[1], src: "log" }); else skipped.push(col);
+    });
+  } else if (records.some(r => r.Extra[selectedCol] != null)) {
+    let rng = hmResolveRange(hmLookupLimits(meta, headers, selectedCol), records, selectedCol), src = "log";
+    if (!rng) {
+      const p = presets && presets[selectedCol];
+      if (p) { rng = Array.isArray(p[0]) ? p[0].slice(1) : p; src = "preset"; }
+    }
+    if (!rng) { rng = hmRecRange(records, selectedCol); src = "data"; }
+    items.push({ col: selectedCol, lo: rng[0], hi: rng[1], src });
+  }
+  return { items, skipped };
+}
+async function hmBatchRender(records, lot, items) {
+  const out = [];
+  const tmpCanvas = document.createElement("canvas");
+  const realCanvas = hmEls.canvas;
+  hmEls.canvas = tmpCanvas;
+  try {
+    for (const it of items) {
+      renderOverview(records, lot + " -- " + it.col, it.col, it.lo, it.hi);
+      const blob = await new Promise(res => tmpCanvas.toBlob(res, "image/png"));
+      out.push({ col: it.col, lo: it.lo, hi: it.hi, src: it.src, blob });
+    }
+  } finally { hmEls.canvas = realCanvas; }
+  return out;
+}
+function hmBatchZipEntries(r, zipEntries) {
+  const safe = s => String(s).replace(/[^\w.\-]+/g, "_");
+  (r.images || []).forEach(im => {
+    const fname = r.lotNo + "_" + safe(im.col) + "_heatmap.png";
+    zipEntries.push({ name: r.auto ? r.lotNo + "/" + fname : fname, blob: im.blob });
+  });
+}
+function hmBatchAddSummary(okResults, zipEntries) {
+  const lines = ["Lot,Item,Low,High,Source"];
+  okResults.forEach(r => (r.images || []).forEach(im => lines.push([r.lotNo, im.col, im.lo, im.hi, im.src].join(","))));
+  zipEntries.push({ name: "limits_used.csv", blob: new Blob(["\uFEFF" + lines.join("\r\n") + "\r\n"], { type: "text/csv;charset=utf-8" }) });
+}
+
 
 // ── ZIP Path Search ──────────────────────────────────────────────
 (function initZipSearch() {
@@ -11227,21 +11795,15 @@ function parseLogMeta(rawText) {
       csvHandles.sort((a, b) => a.name.localeCompare(b.name));
 
       // Build merged CSV in memory (same format as ZIP merge)
-      const { line: headerLine, label: headerLabel } = autoHeaderLine(lot);
-      const out = [headerLine];
+      const _files = [];
       for (const { handle: fh, name } of csvHandles) {
-        const baseName = name.replace(/\.[^.]+$/, "");
-        const waferId  = baseName.length >= 10 ? baseName.substring(8, 10) : baseName;
-        const text     = (await (await fh.getFile()).text()).replace(/^\uFEFF/, "");
-        const lines    = text.split(/\n/);
-        for (let r = 35; r < lines.length; r++) {
-          const raw = lines[r].replace(/\r$/, "");
-          if (!raw.trim()) continue;
-          const comma = raw.indexOf(",");
-          out.push(comma >= 0 ? waferId + raw.slice(comma) : waferId);
-        }
+        _files.push({ name, text: await (await fh.getFile()).text() });
       }
-      const mergedCsv = out.join("\r\n") + "\r\n";
+      const _merged = hmMergeLogTexts(lot, _files, null);
+      const headerLabel = _merged.label;
+      const mergedCsv = _merged.csv;
+      hmLogMeta = _merged.meta || { productModel: null, limits: {} };
+      updateProductBanner();
 
       // Inject as a File into the csvFile input (Load CSV section) for immediate rendering
       const csvBlob = new Blob([mergedCsv], { type: "text/csv" });
@@ -11251,7 +11813,7 @@ function parseLogMeta(rawText) {
       dt.items.add(csvFile);
       const csvFileInput = document.getElementById("csvFile");
       csvFileInput.files = dt.files;
-      csvFileInput.dispatchEvent(new Event("change", { bubbles: true }));
+      const _ev = new Event("change", { bubbles: true }); _ev._fromMerge = true; csvFileInput.dispatchEvent(_ev);
 
       setStatus(
         "✅ Loaded <b>" + csvHandles.length + " CSV(s)</b> from <b>" + found.path +
@@ -11398,7 +11960,10 @@ async function buildExtDirIndex(dirHandle, onProgress, _basePath) {
     colSelect.id = "batchColSelect";
     colSelect.title = "LLD heatmap column";
     colSelect.style.cssText = "font-size:11px;padding:2px 4px;border:1px solid #b0ccc8;border-radius:4px;background:#fff;";
-    ["IR0","VF0","VF1","VZ0","IDSS2","IR2_1","IGSS2F","BVDSS3"].forEach(c => {
+    { const oa = document.createElement("option"); oa.value = HM_AUTO; oa.textContent = "Auto (all items, log limits)"; colSelect.appendChild(oa); }
+    // LLD test items (RK test log order). Contact items are listed last.
+    ["VZ0_5V","VZ0_20V","VZ0","IR0","DIR0","VF0","VZ1","VZ2","DVZ","IR2_1","IR2_1_1","DIR2_1","VF1","IR2_2","VZ3",
+     "Contact(1)","Contact(2)","Contact(3)","Contact(4)"].forEach(c => {
       const o = document.createElement("option");
       o.value = c; o.textContent = c;
       colSelect.appendChild(o);
@@ -11413,6 +11978,7 @@ async function buildExtDirIndex(dirHandle, onProgress, _basePath) {
     ulldColSelect.id = "batchColSelectULLD";
     ulldColSelect.title = "ULLD CP heatmap column (used when lot prefix = RP)";
     ulldColSelect.style.cssText = "font-size:11px;padding:2px 4px;border:1px solid #b0ccc8;border-radius:4px;background:#fff;";
+    { const ob = document.createElement("option"); ob.value = HM_AUTO; ob.textContent = "Auto (all items, log limits)"; ulldColSelect.appendChild(ob); }
     ["IGSS2F","IGSS3","IGSS2R","IDSS2","RIDSS2","VFSDS1",
      "BVDSS_100uA","BVDSS2","BVDSS3","BVDSS_100mA",
      "Delta1","VTH1","VTH2","Delta2","IGSS2F_2",
@@ -11480,12 +12046,14 @@ async function buildExtDirIndex(dirHandle, onProgress, _basePath) {
       const selectedColLLD  = colSelect.value;
       const selectedColULLD = ulldColSelect.value;
       const presetsLLD = window._hmPresetsByColumn || {
-        IR0: [0, 45], VF0: [205, 285], VF1: [250, 330], VZ0: [19.5, 22.5],
-        IDSS2: [-90, 90], IR2_1: [-90, 90], IGSS2F: [-30, 30], BVDSS3: [19.5, 22.5]
+        IR0: [0, 45], VF0: [205, 285], VF1: [250, 330], VZ0: [19.5, 22.5], IR2_1: [-90, 90],
+        // other LLD items (typical ranges from the RK test log; the log's own limits are used first)
+        VZ0_5V: [5, 22.5], VZ0_20V: [19.5, 22.5], VZ1: [19.5, 22.5], VZ2: [19.5, 22.5], VZ3: [19.5, 22.5],
+        DIR0: [0, 50], DVZ: [0, 400], IR2_1_1: [0, 52.5], DIR2_1: [-2000, 2000], IR2_2: [0, 52.5]
       };
       const presetsULLD = window._hmPresetsByColumnULLD || {
         IGSS2F: [-30, 30], IGSS3: [-30, 30], IGSS2R: [-30, 30], IGSS2F_2: [-30, 30],
-        IDSS2: [-90, 90], RIDDS2: [0, 5],
+        IDSS2: [-90, 90], RIDSS2: [0, 5],
         VFSDS1: [0.45, 0.52],
         BVDSS_100uA: [19, 23], BVDSS2: [19, 23], BVDSS3: [19, 23], BVDSS_100mA: [0, 40],
         Delta1: [-0.04, 0.2], Delta2: [-0.04, 0.2],
@@ -11538,19 +12106,14 @@ async function buildExtDirIndex(dirHandle, onProgress, _basePath) {
             results.push({ lotNo: lot, pngBlob: null, status: "NO_CSV" });
             continue;
           }
-          const out = [headerLine];
+          const _files = [];
           for (const entry of csvEntries) {
-            const name = entry.name.replace(/\\/g,"/").split("/").pop().replace(/\.[^.]+$/, "");
-            const waferId = name.length >= 10 ? name.substring(8, 10) : name;
-            const lines = (await entry.text()).replace(/^\uFEFF/, "").split(/\n/);
-            for (let r = 35; r < lines.length; r++) {
-              const raw2 = lines[r].replace(/\r$/, "");
-              if (!raw2.trim()) continue;
-              const comma = raw2.indexOf(",");
-              out.push(comma >= 0 ? waferId + raw2.slice(comma) : waferId);
-            }
+            const _nm = entry.name.replace(/\\/g,"/").split("/").pop();
+            _files.push({ name: _nm, text: await entry.text() });
           }
-          const mergedCsv = out.join("\r\n") + "\r\n";
+          const _merged = hmMergeLogTexts(lot, _files, null);
+          const lotMeta = _merged.meta;
+          const mergedCsv = _merged.csv;
 
           // Parse & render
           setBatchStatus(`🎨 (${i+1}/${total}) Rendering ${lot} heatmap ...`, "#1565a8");
@@ -11570,30 +12133,22 @@ async function buildExtDirIndex(dirHandle, onProgress, _basePath) {
             continue;
           }
           if (!records.length) {
-            results.push({ lotNo: lot, pngBlob: null, status: `PARSE_FAIL:0 records (csvRows=${parsed.rows.length}, outLines=${out.length}, waferSample=${out[1]||''})` });
-            setBatchStatus(`❌ (${i+1}/${total}) ${lot} 0 records｜CSV rows=${parsed.rows.length}，out lines=${out.length}，header=${parsed.headers.slice(0,5).join(',')}`, "#a13b2f");
+            results.push({ lotNo: lot, pngBlob: null, status: `PARSE_FAIL:0 records (csvRows=${parsed.rows.length}, outLines=${mergedCsv.split("\n").length-1}, waferSample=${mergedCsv.split("\r\n")[1]||''})` });
+            setBatchStatus(`❌ (${i+1}/${total}) ${lot} 0 records｜CSV rows=${parsed.rows.length}，out lines=${mergedCsv.split("\n").length-1}，header=${parsed.headers.slice(0,5).join(',')}`, "#a13b2f");
             continue;
           }
           // Determine per-lot column and range based on LLD vs ULLD
           const isULLD = (headerLabel === 'ULLD');
           const selectedCol = isULLD ? selectedColULLD : selectedColLLD;
           const presets = isULLD ? presetsULLD : presetsLLD;
-          const colPreset = presets[selectedCol] ? (Array.isArray(presets[selectedCol][0]) ? presets[selectedCol][0].slice(1) : presets[selectedCol]) : [0, 100];
-          const [lo, hi] = colPreset;
-
-          // Render to a temporary off-screen canvas
-          const tmpCanvas = document.createElement("canvas");
-          const tmpCtx = tmpCanvas.getContext("2d");
-          // Use the overview renderer with a temp canvas swap
-          const realCanvas = hmEls.canvas;
-          hmEls.canvas = tmpCanvas;
-          try {
-            renderOverview(records, lot + " — " + selectedCol, selectedCol, lo, hi);
-            const pngBlob = await new Promise(res => tmpCanvas.toBlob(res, "image/png"));
-            results.push({ lotNo: lot, pngBlob, csvContent: mergedCsv, colUsed: selectedCol, status: "OK" });
-          } finally {
-            hmEls.canvas = realCanvas;
+          // Low/High come from this lot's own test log (auto); presets are only a fallback
+          const plan = hmBatchPlan(records, parsed.headers, lotMeta, selectedCol, presets);
+          if (!plan.items.length) {
+            results.push({ lotNo: lot, images: [], status: "NO_ITEMS:" + (selectedCol === HM_AUTO ? "no test item with limits in log" : selectedCol + " not in this lot") });
+            continue;
           }
+          const images = await hmBatchRender(records, lot, plan.items);
+          results.push({ lotNo: lot, images, csvContent: mergedCsv, auto: selectedCol === HM_AUTO, status: "OK" });
         } catch(e) {
           results.push({ lotNo: lot, pngBlob: null, csvContent: null, status: "ERROR:" + e.message });
           setBatchStatus(`❌ (${i+1}/${total}) ${lot} error: ${e.message}`, "#a13b2f");
@@ -11606,11 +12161,12 @@ async function buildExtDirIndex(dirHandle, onProgress, _basePath) {
         const okResults = results.filter(r => r.status === "OK");
         const zipEntries = [];
         for (const r of okResults) {
-          zipEntries.push({ name: r.lotNo + "_" + r.colUsed + "_heatmap.png", blob: r.pngBlob });
+          hmBatchZipEntries(r, zipEntries);
           if (r.csvContent) {
             zipEntries.push({ name: r.lotNo + "_merged.csv", blob: new Blob([r.csvContent], { type: "text/csv;charset=utf-8" }) });
           }
         }
+        hmBatchAddSummary(okResults, zipEntries);
         const zipBlob = await buildSimpleZip(zipEntries);
         const ok = okResults.length;
         const fail = results.length - ok;
@@ -11671,7 +12227,10 @@ async function buildExtDirIndex(dirHandle, onProgress, _basePath) {
     colSelect.id = "extBatchColSelect";
     colSelect.title = "LLD heatmap column";
     colSelect.style.cssText = "font-size:11px;padding:2px 4px;border:1px solid #c0b0d8;border-radius:4px;background:#fff;";
-    ["IR0","VF0","VF1","VZ0","IDSS2","IR2_1","IGSS2F","BVDSS3"].forEach(c => {
+    { const oa = document.createElement("option"); oa.value = HM_AUTO; oa.textContent = "Auto (all items, log limits)"; colSelect.appendChild(oa); }
+    // LLD test items (RK test log order). Contact items are listed last.
+    ["VZ0_5V","VZ0_20V","VZ0","IR0","DIR0","VF0","VZ1","VZ2","DVZ","IR2_1","IR2_1_1","DIR2_1","VF1","IR2_2","VZ3",
+     "Contact(1)","Contact(2)","Contact(3)","Contact(4)"].forEach(c => {
       const o = document.createElement("option"); o.value = c; o.textContent = c;
       colSelect.appendChild(o);
     });
@@ -11684,6 +12243,7 @@ async function buildExtDirIndex(dirHandle, onProgress, _basePath) {
     ulldColSelect.id = "extBatchColSelectULLD";
     ulldColSelect.title = "ULLD CP heatmap column";
     ulldColSelect.style.cssText = "font-size:11px;padding:2px 4px;border:1px solid #c0b0d8;border-radius:4px;background:#fff;";
+    { const ob = document.createElement("option"); ob.value = HM_AUTO; ob.textContent = "Auto (all items, log limits)"; ulldColSelect.appendChild(ob); }
     ["IGSS2F","IGSS3","IGSS2R","IDSS2","RIDSS2","VFSDS1",
      "BVDSS_100uA","BVDSS2","BVDSS3","BVDSS_100mA",
      "Delta1","VTH1","VTH2","Delta2","IGSS2F_2",
@@ -11750,12 +12310,14 @@ async function buildExtDirIndex(dirHandle, onProgress, _basePath) {
       const selectedColLLD  = colSelect.value;
       const selectedColULLD = ulldColSelect.value;
       const presetsLLD = window._hmPresetsByColumn || {
-        IR0: [0, 45], VF0: [205, 285], VF1: [250, 330], VZ0: [19.5, 22.5],
-        IDSS2: [-90, 90], IR2_1: [-90, 90], IGSS2F: [-30, 30], BVDSS3: [19.5, 22.5]
+        IR0: [0, 45], VF0: [205, 285], VF1: [250, 330], VZ0: [19.5, 22.5], IR2_1: [-90, 90],
+        // other LLD items (typical ranges from the RK test log; the log's own limits are used first)
+        VZ0_5V: [5, 22.5], VZ0_20V: [19.5, 22.5], VZ1: [19.5, 22.5], VZ2: [19.5, 22.5], VZ3: [19.5, 22.5],
+        DIR0: [0, 50], DVZ: [0, 400], IR2_1_1: [0, 52.5], DIR2_1: [-2000, 2000], IR2_2: [0, 52.5]
       };
       const presetsULLD = window._hmPresetsByColumnULLD || {
         IGSS2F: [-30, 30], IGSS3: [-30, 30], IGSS2R: [-30, 30], IGSS2F_2: [-30, 30],
-        IDSS2: [-90, 90], RIDDS2: [0, 5],
+        IDSS2: [-90, 90], RIDSS2: [0, 5],
         VFSDS1: [0.45, 0.52],
         BVDSS_100uA: [19, 23], BVDSS2: [19, 23], BVDSS3: [19, 23], BVDSS_100mA: [0, 40],
         Delta1: [-0.04, 0.2], Delta2: [-0.04, 0.2],
@@ -11814,20 +12376,13 @@ async function buildExtDirIndex(dirHandle, onProgress, _basePath) {
           csvHandles.sort((a, b) => a.name.localeCompare(b.name));
 
           setStatus(`⚙️ (${i+1}/${total}) Merging ${csvHandles.length} CSV(s) from ${lot} ...`, "#1565a8");
-          const out = [headerLine];
+          const _files = [];
           for (const { handle: fh, name } of csvHandles) {
-            const baseName = name.replace(/\.[^.]+$/, "");
-            const waferId  = baseName.length >= 10 ? baseName.substring(8, 10) : baseName;
-            const text     = (await (await fh.getFile()).text()).replace(/^\uFEFF/, "");
-            const lines    = text.split(/\n/);
-            for (let r = 35; r < lines.length; r++) {
-              const raw2 = lines[r].replace(/\r$/, "");
-              if (!raw2.trim()) continue;
-              const comma = raw2.indexOf(",");
-              out.push(comma >= 0 ? waferId + raw2.slice(comma) : waferId);
-            }
+            _files.push({ name, text: await (await fh.getFile()).text() });
           }
-          const mergedCsv = out.join("\r\n") + "\r\n";
+          const _merged = hmMergeLogTexts(lot, _files, null);
+          const lotMeta = _merged.meta;
+          const mergedCsv = _merged.csv;
 
           // Parse & render
           setStatus(`🎨 (${i+1}/${total}) Rendering ${lot} heatmap ...`, "#1565a8");
@@ -11853,19 +12408,14 @@ async function buildExtDirIndex(dirHandle, onProgress, _basePath) {
           const isULLD = (headerLabel === 'ULLD');
           const selectedCol = isULLD ? selectedColULLD : selectedColLLD;
           const presets = isULLD ? presetsULLD : presetsLLD;
-          const colPreset = presets[selectedCol] ? (Array.isArray(presets[selectedCol][0]) ? presets[selectedCol][0].slice(1) : presets[selectedCol]) : [0, 100];
-          const [lo, hi] = colPreset;
-
-          const tmpCanvas = document.createElement("canvas");
-          const realCanvas = hmEls.canvas;
-          hmEls.canvas = tmpCanvas;
-          try {
-            renderOverview(records, lot + " — " + selectedCol, selectedCol, lo, hi);
-            const pngBlob = await new Promise(res => tmpCanvas.toBlob(res, "image/png"));
-            results.push({ lotNo: lot, pngBlob, csvContent: mergedCsv, colUsed: selectedCol, status: "OK" });
-          } finally {
-            hmEls.canvas = realCanvas;
+          // Low/High come from this lot's own test log (auto); presets are only a fallback
+          const plan = hmBatchPlan(records, parsed.headers, lotMeta, selectedCol, presets);
+          if (!plan.items.length) {
+            results.push({ lotNo: lot, images: [], status: "NO_ITEMS:" + (selectedCol === HM_AUTO ? "no test item with limits in log" : selectedCol + " not in this lot") });
+            continue;
           }
+          const images = await hmBatchRender(records, lot, plan.items);
+          results.push({ lotNo: lot, images, csvContent: mergedCsv, auto: selectedCol === HM_AUTO, status: "OK" });
         } catch(e) {
           results.push({ lotNo: lot, pngBlob: null, csvContent: null, status: "ERROR:" + e.message });
           setStatus(`❌ (${i+1}/${total}) ${lot} error: ${e.message}`, "#a13b2f");
@@ -11878,9 +12428,10 @@ async function buildExtDirIndex(dirHandle, onProgress, _basePath) {
         const okResults = results.filter(r => r.status === "OK");
         const zipEntries = [];
         for (const r of okResults) {
-          zipEntries.push({ name: r.lotNo + "_" + r.colUsed + "_heatmap.png", blob: r.pngBlob });
+          hmBatchZipEntries(r, zipEntries);
           if (r.csvContent) zipEntries.push({ name: r.lotNo + "_merged.csv", blob: new Blob([r.csvContent], { type: "text/csv;charset=utf-8" }) });
         }
+        hmBatchAddSummary(okResults, zipEntries);
         const zipBlob = await buildSimpleZip(zipEntries);
         const ok = okResults.length, fail = results.length - ok;
         const url = URL.createObjectURL(zipBlob);
@@ -11994,8 +12545,10 @@ function crc32(data) {
 
 // Expose presets for batch use
 window._hmPresetsByColumn = {
-  IR0: [0, 45], VF0: [205, 285], VF1: [250, 330], VZ0: [19.5, 22.5],
-  IDSS2: [-90, 90], IR2_1: [-90, 90], IGSS2F: [-30, 30], BVDSS3: [19.5, 22.5]
+  IR0: [0, 45], VF0: [205, 285], VF1: [250, 330], VZ0: [19.5, 22.5], IR2_1: [-90, 90],
+  // other LLD items (typical ranges from the RK test log; the log's own limits are used first)
+  VZ0_5V: [5, 22.5], VZ0_20V: [19.5, 22.5], VZ1: [19.5, 22.5], VZ2: [19.5, 22.5], VZ3: [19.5, 22.5],
+  DIR0: [0, 50], DVZ: [0, 400], IR2_1_1: [0, 52.5], DIR2_1: [-2000, 2000], IR2_2: [0, 52.5]
 };
 
 hmEls.mergeBtn.addEventListener("click", mergeZipCsv);
@@ -12011,78 +12564,277 @@ hmEls.selectAllBtn.addEventListener("click", () => setAllWafers(true));
 hmEls.selectNoneBtn.addEventListener("click", () => setAllWafers(false));
 hmEls.renderBtn2.addEventListener("click", renderIfReady);
 
+// ======================================================================
+// Drag & Drop Import: many raw-log .csv / .zip (or merged .csv) files at once
+//   ZIP -> one lot (raw test logs inside); loose raw CSVs -> grouped by Lot No. (from filename);
+//   merged CSV -> used as is. Header + Low/High come from the test log (hmMergeLogTexts).
+// ======================================================================
+const hmDrop = { rawFiles: new Map(), mergedCsv: new Map(), lots: new Map(), active: null, busy: false };
+
+function hmEsc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+function hmDropFileName(p) { return String(p).replace(/^.*[\\\/]/, ""); }
+function hmDropLotFromName(name) {
+  const base = hmDropFileName(name).replace(/\.[^.]+$/, "");
+  const m = base.match(/^([A-Za-z]{2}\d{4,7})/);
+  return m ? m[1].toUpperCase() : base.split(/[-_ ]/)[0];
+}
+function hmDropIsMergedCsv(text) {
+  const first = String(text).slice(0, 600).replace(/^\uFEFF/, "").split(/\r?\n/)[0] || "";
+  return /^\s*"?wafer_?id"?\s*,/i.test(first);
+}
+function hmDropIsRawLog(text) { return /(^|\n)\s*Serial#/i.test(String(text).slice(0, 30000)); }
+function hmDropStatus(msg, isErr) {
+  const el = document.getElementById("hmDropStatus");
+  if (!el) return;
+  el.textContent = msg;
+  el.className = isErr ? "hm-status error" : "hm-status";
+}
+const hmTick = () => new Promise(r => setTimeout(r, 0));
+
+function hmDropAdd(name, text, zipLot, touched, skipped) {
+  if (hmDropIsMergedCsv(text)) {
+    const lot = zipLot || hmDropLotFromName(hmDropFileName(name).replace(/_merged(\.[^.]+)?$/i, ""));
+    hmDrop.mergedCsv.set(lot, text); touched.add(lot);
+  } else if (hmDropIsRawLog(text)) {
+    const lot = zipLot || hmDropLotFromName(name);
+    if (!hmDrop.rawFiles.has(lot)) hmDrop.rawFiles.set(lot, new Map());
+    hmDrop.rawFiles.get(lot).set(hmDropFileName(name), text);   // same file dropped twice -> replaced
+    touched.add(lot);
+  } else {
+    skipped.push(hmDropFileName(name) + " (not a test log / merged CSV)");
+  }
+}
+
+function hmDropBuildLot(lotNo) {
+  const raw = hmDrop.rawFiles.get(lotNo);
+  let csv, meta, label, source, nItems = null, nFiles = 1;
+  if (raw && raw.size) {
+    const files = [...raw.entries()].map(([name, text]) => ({ name, text })).sort((a, b) => a.name.localeCompare(b.name));
+    const m = hmMergeLogTexts(lotNo, files, null);
+    csv = m.csv; meta = m.meta; label = m.label; source = m.source; nItems = m.nItems; nFiles = files.length;
+  } else if (hmDrop.mergedCsv.has(lotNo)) {
+    csv = hmDrop.mergedCsv.get(lotNo);
+    meta = { productModel: null, limits: {}, byIndex: [], nCols: 0, nLimited: 0 };
+    label = autoHeaderLine(lotNo).label; source = "merged";
+  } else { hmDrop.lots.delete(lotNo); return; }
+  let parsed, records;
+  try { parsed = parseCsv(csv); records = loadRecords(parsed); }
+  catch (e) { hmDrop.lots.set(lotNo, { lotNo, error: e.message }); return; }
+  if (!records.length) { hmDrop.lots.set(lotNo, { lotNo, error: "No die records found" }); return; }
+  hmDrop.lots.set(lotNo, {
+    lotNo, csv, meta, source, label, nItems, nFiles, records, headers: parsed.headers,
+    wafers: new Set(records.map(r => r.WaferId)).size, dies: records.length
+  });
+}
+
+function hmDropRenderList() {
+  const box = document.getElementById("hmDropList");
+  const btns = document.getElementById("hmDropBtns");
+  if (!box) return;
+  const lots = [...hmDrop.lots.values()];
+  btns.style.display = lots.some(l => !l.error) ? "flex" : "none";
+  box.innerHTML = lots.map(L => {
+    if (L.error) {
+      return `<div class="hm-droprow err" data-lot="${hmEsc(L.lotNo)}"><div class="hm-dr-main"><b>${hmEsc(L.lotNo)}</b></div><span></span><button data-act="del" title="Remove">✕</button><div class="hm-dr-sub">Error: ${hmEsc(L.error)}</div></div>`;
+    }
+    const prod = L.meta && L.meta.productModel ? `<span class="hm-dr-tag">${hmEsc(L.meta.productModel)}</span>` : "";
+    const lim = L.source === "merged"
+      ? "merged CSV (no test log: set Low/High manually)"
+      : `${L.meta.nLimited || 0} items with limits from log, ${L.source === "log" ? "header built from log" : L.label + " preset header"}`;
+    const files = L.source === "merged" ? "" : `${L.nFiles} files, `;
+    return `<div class="hm-droprow${hmDrop.active === L.lotNo ? " active" : ""}" data-lot="${hmEsc(L.lotNo)}">` +
+      `<div class="hm-dr-main"><b>${hmEsc(L.lotNo)}</b>${prod}</div>` +
+      `<button data-act="show">Show</button><button data-act="del" title="Remove">✕</button>` +
+      `<div class="hm-dr-sub">${files}${L.wafers} wafers, ${L.dies.toLocaleString()} dies; ${lim}</div></div>`;
+  }).join("");
+}
+
+async function hmDropShow(lotNo, scroll) {
+  const L = hmDrop.lots.get(lotNo);
+  if (!L || L.error) return;
+  hmDrop.active = lotNo;
+  hmLogMeta = L.meta || { productModel: null, limits: {} };
+  updateProductBanner();
+  const file = new File([L.csv], lotNo + "_merged.csv", { type: "text/csv" });
+  await loadCsvFile({ target: { files: [file] }, _fromMerge: true });
+  hmDropRenderList();
+  if (scroll) {
+    const st = document.querySelector(".hm-stage");
+    if (st && st.scrollIntoView) st.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+}
+
+async function hmDropIngest(fileList) {
+  const files = Array.from(fileList || []);
+  if (!files.length || hmDrop.busy) return;
+  hmDrop.busy = true;
+  const touched = new Set(), skipped = [];
+  try {
+    for (let i = 0; i < files.length; i++) {
+      const f = files[i];
+      hmDropStatus(`Reading ${i + 1}/${files.length}: ${f.name} ...`);
+      await hmTick();
+      const lname = f.name.toLowerCase();
+      if (lname.endsWith(".zip")) {
+        const zipLot = hmDropLotFromName(f.name);
+        const entries = await readZipEntries(await f.arrayBuffer());
+        const csvs = entries.filter(e => e.name.toLowerCase().endsWith(".csv") && !e.isDirectory);
+        if (!csvs.length) { skipped.push(f.name + " (no CSV inside)"); continue; }
+        for (const e of csvs) hmDropAdd(e.name, await e.text(), zipLot, touched, skipped);
+      } else if (lname.endsWith(".csv")) {
+        hmDropAdd(f.name, await f.text(), null, touched, skipped);
+      } else {
+        skipped.push(f.name + " (only .zip / .csv are supported)");
+      }
+    }
+    let n = 0;
+    for (const lot of touched) {
+      hmDropStatus(`Building ${lot} (${++n}/${touched.size}) ...`);
+      await hmTick();
+      hmDropBuildLot(lot);
+    }
+    const first = [...touched].find(l => hmDrop.lots.has(l) && !hmDrop.lots.get(l).error);
+    hmDropRenderList();
+    const okN = [...touched].filter(l => hmDrop.lots.has(l) && !hmDrop.lots.get(l).error).length;
+    hmDropStatus(`${okN} lot(s) loaded` + (skipped.length ? `; skipped: ${skipped.join(", ")}` : "") + (okN ? ". Click a lot to show its heatmap." : "."), !okN);
+    if (first) await hmDropShow(first, true);
+  } catch (err) {
+    hmDropStatus("Error: " + err.message, true);
+  } finally {
+    hmDrop.busy = false;
+  }
+}
+
+// One PNG per test item for every dropped lot (Low/High from the test log) + merged CSVs + limits_used.csv
+async function hmDropGenerateZip() {
+  const lots = [...hmDrop.lots.values()].filter(l => !l.error);
+  if (!lots.length || hmDrop.busy) return;
+  const btn = document.getElementById("hmDropZipBtn");
+  hmDrop.busy = true; btn.disabled = true;
+  try {
+    const results = [], zipEntries = [], noItems = [];
+    for (let i = 0; i < lots.length; i++) {
+      const L = lots[i];
+      hmDropStatus(`(${i + 1}/${lots.length}) Rendering ${L.lotNo} ...`);
+      await hmTick();
+      let items;
+      if (L.meta && L.meta.nLimited) {
+        items = hmBatchPlan(L.records, L.headers, L.meta, HM_AUTO, {}).items;
+      } else {
+        // merged CSV without a test log: no limits available -> scale to the data range
+        items = L.headers.filter(h => h && !coordCols.has(h) && !HM_AUTO_SKIP.test(hmNormName(h)) && L.records.some(r => r.Extra[h] != null))
+          .map(col => { const [lo, hi] = hmRecRange(L.records, col); return { col, lo, hi, src: "data" }; })
+          .filter(it => it.hi > it.lo);
+      }
+      if (!items.length) { noItems.push(L.lotNo); continue; }
+      const images = await hmBatchRender(L.records, L.lotNo, items);
+      const r = { lotNo: L.lotNo, images, auto: true };
+      results.push(r);
+      hmBatchZipEntries(r, zipEntries);
+      zipEntries.push({ name: L.lotNo + "_merged.csv", blob: new Blob([L.csv], { type: "text/csv;charset=utf-8" }) });
+    }
+    if (!results.length) throw new Error("No test item to draw.");
+    hmBatchAddSummary(results, zipEntries);
+    hmDropStatus("Packaging ZIP ...");
+    await hmTick();
+    const zipBlob = await buildSimpleZip(zipEntries);
+    const stamp = new Date().toISOString().slice(0, 19).replace(/[-:T]/g, "");
+    const name = `heatmaps_${results.length}lots_${stamp}.zip`;
+    const url = URL.createObjectURL(zipBlob);
+    const a = document.createElement("a");
+    a.href = url; a.download = name; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    const imgN = results.reduce((s, r) => s + r.images.length, 0);
+    hmDropStatus(`Done: ${results.length} lot(s), ${imgN} heatmaps -> ${name}` + (noItems.length ? ` (no items: ${noItems.join(", ")})` : ""), false);
+  } catch (err) {
+    hmDropStatus("ZIP failed: " + err.message, true);
+  } finally {
+    hmDrop.busy = false; btn.disabled = false;
+  }
+}
+
+(function initHmDropImport() {
+  const zone = document.getElementById("hmDropZone");
+  const input = document.getElementById("hmDropInput");
+  const list = document.getElementById("hmDropList");
+  if (!zone || !input) return;
+  zone.addEventListener("click", () => input.click());
+  zone.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); input.click(); } });
+  input.addEventListener("change", () => { const fl = Array.from(input.files || []); input.value = ""; hmDropIngest(fl); });
+  ["dragenter", "dragover"].forEach(ev => zone.addEventListener(ev, e => { e.preventDefault(); zone.classList.add("dragover"); }));
+  ["dragleave", "dragend"].forEach(ev => zone.addEventListener(ev, () => zone.classList.remove("dragover")));
+  zone.addEventListener("drop", e => {
+    e.preventDefault(); zone.classList.remove("dragover");
+    hmDropIngest(e.dataTransfer && e.dataTransfer.files);
+  });
+  list.addEventListener("click", e => {
+    const row = e.target.closest(".hm-droprow");
+    if (!row) return;
+    const lot = row.getAttribute("data-lot");
+    const act = e.target.getAttribute && e.target.getAttribute("data-act");
+    if (act === "del") {
+      hmDrop.rawFiles.delete(lot); hmDrop.mergedCsv.delete(lot); hmDrop.lots.delete(lot);
+      if (hmDrop.active === lot) hmDrop.active = null;
+      hmDropRenderList();
+      if (!hmDrop.lots.size) hmDropStatus("No files dropped yet.", false);
+    } else if (!row.classList.contains("err")) {
+      hmDropShow(lot, true);
+    }
+  });
+  document.getElementById("hmDropZipBtn").addEventListener("click", hmDropGenerateZip);
+  document.getElementById("hmDropClearBtn").addEventListener("click", () => {
+    hmDrop.rawFiles.clear(); hmDrop.mergedCsv.clear(); hmDrop.lots.clear(); hmDrop.active = null;
+    hmDropRenderList(); hmDropStatus("No files dropped yet.", false);
+  });
+})();
+
 async function mergeZipCsv() {
     const zipFile = hmEls.zipFile.files && hmEls.zipFile.files[0];
     if (!zipFile) return setMergeStatus("Please select a ZIP file first.", true);
     try {
         hmEls.mergeBtn.disabled = true;
         setMergeStatus("Reading ZIP...", false);
-        // Header priority: ① user-selected headerFile → ② auto-detect from ZIP filename
+        // Header priority: (1) a header file chosen/loaded by hand -> (2) built from the test log itself
+        const headerInput = document.getElementById("headerFile");
         const headerFile = hmEls.headerFile.files && hmEls.headerFile.files[0];
-        let headerLine, headerSource;
-        if (headerFile) {
-            headerLine = firstLine(await headerFile.text()).replace(/^\uFEFF/, "");
-            if (!headerLine.trim()) throw new Error("Header CSV first row is empty.");
-            headerSource = "(manual)";
-        } else {
-            const lotNo = zipFile.name.replace(/\.zip$/i, "");
-            const auto = autoHeaderLine(lotNo);
-            headerLine = auto.line;
-            headerSource = "(auto " + auto.label + "）";
+        const isManual = !!headerFile && !(headerInput && headerInput.dataset.auto === "1");
+        let manualHeaderLine = null;
+        if (isManual) {
+            manualHeaderLine = firstLine(await headerFile.text()).replace(/^\uFEFF/, "");
+            if (!manualHeaderLine.trim()) throw new Error("Header CSV first row is empty.");
         }
-        setMergeStatus("Header " + headerSource + "，Reading ZIP...", false);
+        const lotNo = zipFile.name.replace(/\.zip$/i, "");
         const entries = await readZipEntries(await zipFile.arrayBuffer());
         const csvEntries = entries.filter(e => e.name.toLowerCase().endsWith(".csv") && !e.isDirectory)
                                   .sort((a, b) => baseName(a.name).localeCompare(baseName(b.name)));
         if (!csvEntries.length) throw new Error("No CSV files found inside ZIP.");
-        // Parse metadata (Production ID, test limits) from the first CSV entry
-        try {
-          const firstRaw = await csvEntries[0].text();
-          hmLogMeta = parseLogMeta(firstRaw);
-          console.log("[parseLogMeta] productModel:", hmLogMeta.productModel);
-          console.log("[parseLogMeta] limits:", Object.keys(hmLogMeta.limits).length, hmLogMeta.limits);
-          updateProductBanner();
-        } catch(e) {
-          console.error("[parseLogMeta] error:", e);
-          hmLogMeta = { productModel: null, limits: {} };
-        }
-        const out = [headerLine];
-        let totalRows = 0;
-        for (const entry of csvEntries) {
-            const name = baseName(entry.name);
-            const waferId = name.length >= 10 ? name.substring(8, 10) : name;
-            const lines = splitLines(await entry.text());
-            let fileRows = 0;
-            for (let i = 35; i < lines.length; i++) {
-                const raw = lines[i].replace(/\r$/, "");
-                if (!raw.trim()) continue;
-                const comma = raw.indexOf(",");
-                out.push(comma >= 0 ? waferId + raw.slice(comma) : waferId);
-                fileRows++;
-            }
-            totalRows += fileRows;
-            setMergeStatus(`Processing ${name} → Wafer=${waferId}, wrote ${fileRows} rows.`, false);
-        }
+        const files = [];
+        for (const entry of csvEntries) files.push({ name: baseName(entry.name), text: await entry.text() });
+        // Header + limits are taken from the test log (supports full and simplified test-item versions)
+        const merged = hmMergeLogTexts(lotNo, files, manualHeaderLine);
+        hmLogMeta = merged.meta || { productModel: null, limits: {} };
+        console.log("[merge] header source:", merged.source, "| items:", merged.nItems, "| limits:", hmLogMeta.nLimited);
+        updateProductBanner();
+        const hdrNote = merged.source === "manual" ? "manual header"
+                      : merged.source === "log" ? "header built from test log, " + merged.nItems + " items"
+                      : merged.label + " preset header, " + merged.nItems + " items";
         const zipBase = zipFile.name.replace(/\.[^.]+$/, "");
-        const mergedCsvContent = out.join("\r\n") + "\r\n";
-        downloadText(`${zipBase}_merged.csv`, mergedCsvContent, "text/csv;charset=utf-8");
+        downloadText(`${zipBase}_merged.csv`, merged.csv, "text/csv;charset=utf-8");
         // Auto-inject into Load CSV
         (function() {
           try {
-            const mergedFile = new File([mergedCsvContent], `${zipBase}_merged.csv`, { type: 'text/csv' });
+            const mergedFile = new File([merged.csv], `${zipBase}_merged.csv`, { type: 'text/csv' });
             const dt = new DataTransfer();
             dt.items.add(mergedFile);
             hmEls.csvFile.files = dt.files;
-            // Trigger load
             const evt = new Event('change');
             evt._fromMerge = true;
             hmEls.csvFile.dispatchEvent(evt);
-            setMergeStatus(`Done: ${csvEntries.length} CSV files, total ${totalRows.toLocaleString()} data rows. Auto-loaded ${zipBase}_merged.csv。`, false);
           } catch(e) {
             // DataTransfer may not be supported in all browsers, silent fail
           }
         })();
-        setMergeStatus(`Done: ${csvEntries.length} CSV files, total ${totalRows.toLocaleString()} data rows.`, false);
+        setMergeStatus(`Done: ${csvEntries.length} CSV files, total ${merged.rows.toLocaleString()} data rows (${hdrNote}).`, false);
     } catch (err) {
         setMergeStatus(`Error: ${err.message}`, true);
     } finally {
@@ -12239,11 +12991,18 @@ function parseHmNumber(value) {
 
 function populateColumns() {
     const usable = hmHeaders.filter(h => h && !coordCols.has(h) && hmRecords.some(r => r.Extra[h] != null));
-    usable.sort((a, b) => {
-        const ai = knownColumns.indexOf(a), bi = knownColumns.indexOf(b);
-        if (ai >= 0 || bi >= 0) return (ai < 0 ? 999 : ai) - (bi < 0 ? 999 : bi);
-        return a.localeCompare(b);
-    });
+    if (hmLogMeta && hmLogMeta.nCols > 0) {
+        // header comes from a test log: keep the log's own test order, Contact / Test Time items last
+        const isAux = h => /^(test time|contact)/i.test(hmNormName(h));
+        const main = usable.filter(h => !isAux(h)), aux = usable.filter(isAux);
+        usable.length = 0; usable.push(...main, ...aux);
+    } else {
+        usable.sort((a, b) => {
+            const ai = knownColumns.indexOf(a), bi = knownColumns.indexOf(b);
+            if (ai >= 0 || bi >= 0) return (ai < 0 ? 999 : ai) - (bi < 0 ? 999 : bi);
+            return a.localeCompare(b);
+        });
+    }
     hmEls.column.innerHTML = "";
     for (const col of usable) hmEls.column.add(new Option(col, col));
     if (usable.includes("IR0")) hmEls.column.value = "IR0";
@@ -12265,7 +13024,7 @@ function populateWafers() {
 
 function buildPresets() {
     const col = selectedColumn();
-    const rawLogLimits = hmLogMeta && hmLogMeta.limits && hmLogMeta.limits[col];
+    const rawLogLimits = hmLookupLimits(hmLogMeta, hmHeaders, col);
     const hardcoded = presetsByColumn[col];
     const productLabel = (hmLogMeta && hmLogMeta.productModel) ? hmLogMeta.productModel : "Test Log";
 
@@ -12333,8 +13092,8 @@ function updateProductBanner() {
   if (hmLogMeta && (hmLogMeta.productModel || Object.keys(hmLogMeta.limits).length > 0)) {
     modelEl.textContent = hmLogMeta.productModel || "(unknown)";
     if (countEl) {
-      const n = Object.keys(hmLogMeta.limits).length;
-      countEl.textContent = n > 0 ? `，${n} 個測試項上下限已讀取` : "";
+      const n = hmLogMeta.nLimited != null ? hmLogMeta.nLimited : Object.keys(hmLogMeta.limits).length;
+      countEl.textContent = n > 0 ? `, ${n} test items with limits` : "";
     }
     banner.style.display = "block";
   } else {
@@ -12537,14 +13296,15 @@ function b64ToFile(b64, filename) {
   return new File([bytes], filename, { type: 'text/csv' });
 }
 
-function injectHeaderFile(file, label) {
+function injectHeaderFile(file, label, isAuto) {
   const dt = new DataTransfer();
   dt.items.add(file);
   const input = document.getElementById('headerFile');
   input.files = dt.files;
+  input.dataset.auto = isAuto ? '1' : '0';
   // Show label
   const status = document.getElementById('headerPresetStatus');
-  status.textContent = '✅ Loaded ' + label + ' header';
+  status.textContent = isAuto ? ('Header is built from the test log (' + label + ' preset only if it fits)') : ('Loaded ' + label + ' header (manual)');
   status.style.color = '#126c5a';
 }
 
@@ -12575,6 +13335,9 @@ function autoHeaderLine(lotNo) {
   return { line: b64ToHeaderLine(LLD_B64), label: 'LLD' };
 }
 
+// A header file picked by hand through the file chooser is a manual choice
+document.getElementById('headerFile').addEventListener('change', function() { this.dataset.auto = '0'; });
+
 // Auto-inject header when ZIP is selected (if no manual header chosen)
 document.getElementById('zipFile').addEventListener('change', function() {
   const file = this.files && this.files[0];
@@ -12584,7 +13347,7 @@ document.getElementById('zipFile').addEventListener('change', function() {
   if (hasManual) return; // Manual selection present, skip auto-inject
   const lotNo = file.name.replace(/\.zip$/i, '');
   const { label } = autoHeaderLine(lotNo);
-  injectHeaderFile(b64ToFile(label === 'ULLD' ? ULLD_B64 : LLD_B64, label + '_header.csv'), label + '(auto)');
+  injectHeaderFile(b64ToFile(label === 'ULLD' ? ULLD_B64 : LLD_B64, label + '_header.csv'), label + '(auto)', true);
 });
 
 // ══════════════════════════════════════════════════════════════
@@ -12603,10 +13366,21 @@ let ulldData = [];       // array of row objects
 let ulldRawRows = [];    // for XLSX download
 let ulldChartInst = null;
 
+let _ulldScrollQueued = false;
+function _ulldScroll() {
+  if (_ulldScrollQueued) return;
+  _ulldScrollQueued = true;
+  requestAnimationFrame(() => { const d = document.getElementById('ulldDebugLog'); d.scrollTop = d.scrollHeight; _ulldScrollQueued = false; });
+}
+// insertAdjacentHTML appends in O(1); "innerHTML +=" re-parses the whole (growing) log on every call
 const ulldLog = (msg) => {
-  const div = document.getElementById('ulldDebugLog');
-  div.innerHTML += `<div>> ${msg}</div>`;
-  div.scrollTop = div.scrollHeight;
+  document.getElementById('ulldDebugLog').insertAdjacentHTML('beforeend', `<div>> ${msg}</div>`);
+  _ulldScroll();
+};
+const ulldLogMany = (msgs) => {
+  if (!msgs.length) return;
+  document.getElementById('ulldDebugLog').insertAdjacentHTML('beforeend', msgs.map(m => `<div>> ${m}</div>`).join(''));
+  _ulldScroll();
 };
 
 // ── File inputs ───────────────────────────────────────────────
@@ -12704,42 +13478,58 @@ async function ulldParseQC9(file) {
 
 // ── Parse .raw.xls (tab-separated text) ──────────────────────
 // Returns { avgs:{param:overall_avg} }  — per-wafer yield comes from qc9
+// Single pass over the lines: only data rows are split, and the per-parameter sums are accumulated on the fly
+// (the old version kept every split row in memory and then scanned all rows once per parameter).
+function ulldRawAverages(text) {
+  const lines = text.split(/\r?\n/);
+  let headers = [];
+  for (const l of lines) { if (/^Parameter/i.test(l)) { headers = l.split('\t').map(s => s.trim()); break; } }
+  const cols = [];                                   // [param, column index]
+  for (const p of ULLD_PARAMS) { const i = headers.indexOf(p); if (i >= 0) cols.push([p, i]); }
+  const sums = new Float64Array(cols.length), cnts = new Int32Array(cols.length);
+  const DATA = /^\s*\d{2}_\d+/;
+  for (const l of lines) {
+    if (!DATA.test(l)) continue;
+    const f = l.split('\t');
+    for (let k = 0; k < cols.length; k++) {
+      const raw = f[cols[k][1]];
+      if (raw === undefined) continue;
+      const t = raw.trim();
+      if (!t || t.charCodeAt(0) === 63) continue;     // empty or '?' (fail)
+      const n = parseFloat(t);
+      if (!isNaN(n)) { sums[k] += n; cnts[k]++; }
+    }
+  }
+  const avgs = {};
+  for (const p of ULLD_PARAMS) avgs[p] = '';
+  cols.forEach(([p], k) => { avgs[p] = cnts[k] ? sums[k] / cnts[k] : ''; });
+  return { avgs };
+}
 async function ulldParseRaw(file) {
   return new Promise(res => {
     const r = new FileReader();
-    r.onload = e => {
-      const lines = e.target.result.split(/\r?\n/);
-
-      // Find parameter header
-      let headers = [];
-      for (const l of lines) { if (/^Parameter/i.test(l)) { headers = l.split('\t').map(s=>s.trim()); break; } }
-      const colIdx = {};
-      for (const p of ULLD_PARAMS) { const i = headers.indexOf(p); if (i>=0) colIdx[p]=i; }
-
-      // Collect all data rows (skip '?' fails)
-      const dataRows = [];
-      for (const l of lines) { if (/^\d{2}_\d+/.test(l.trim())) dataRows.push(l.split('\t')); }
-
-      // Overall average per param
-      const avgs = {};
-      for (const p of ULLD_PARAMS) {
-        const ci = colIdx[p]; if (ci===undefined) { avgs[p]=''; continue; }
-        const vals = [];
-        for (const row of dataRows) {
-          const raw = (row[ci]||'').trim();
-          if (!raw || raw.startsWith('?')) continue;
-          const n = parseFloat(raw); if (!isNaN(n)) vals.push(n);
-        }
-        avgs[p] = vals.length ? vals.reduce((a,b)=>a+b,0)/vals.length : '';
-      }
-
-      res({ avgs });
-    };
+    r.onload = e => res(ulldRawAverages(e.target.result));
     r.readAsText(file);
   });
 }
 
-// ── Process button ────────────────────────────────────────────
+// -- Parsed-file cache: re-processing the same folder only parses lots that are new / changed -------------
+const ulldParseCache = new Map();
+const _ulldSig = f => f ? (f.name + '|' + f.size + '|' + f.lastModified) : '';
+async function ulldParseLot(lot) {
+  const { qc, raw } = ulldLotFiles[lot];
+  const key = lot + '|' + _ulldSig(qc) + '|' + _ulldSig(raw);
+  let hit = ulldParseCache.get(key);
+  if (!hit) {
+    // qc9 and raw of one lot are read at the same time
+    const [q, rr] = await Promise.all([qc ? ulldParseQC9(qc) : null, raw ? ulldParseRaw(raw) : null]);
+    hit = { q, rr };
+    ulldParseCache.set(key, hit);
+  }
+  return hit;
+}
+
+// -- Process button --------------------------------------------
 document.getElementById('ulldBtnProcess').addEventListener('click', async function() {
   const btn = this;
   btn.disabled = true; btn.textContent = '⏳ Processing...';
@@ -12750,29 +13540,44 @@ document.getElementById('ulldBtnProcess').addEventListener('click', async functi
 
   const keys = Object.keys(ulldLotFiles).sort();
   ulldData = []; ulldRawRows = [];
-  let done = 0;
 
-  for (const lot of keys) {
-    const { qc, raw } = ulldLotFiles[lot];
-    try {
-      let runOn='', yieldPct='', partNo3='', waferYields={}, avgs={};
-      if (qc)  { const r = await ulldParseQC9(qc); runOn=r.runOn; yieldPct=r.yieldPct; partNo3=r.partNo3; waferYields=r.waferYields||{}; }
-      if (raw) { const rr = await ulldParseRaw(raw); avgs=rr.avgs; }
-      const row = { Lot_No: lot, RUN_ON: runOn, 'Yield(%)': yieldPct!=='' ? parseFloat(yieldPct) : '', 'Part No': partNo3 };
-      ULLD_PARAMS.forEach(p => { row[p] = avgs[p]!==undefined&&avgs[p]!=='' ? avgs[p] : ''; });
-      // Per-wafer yield from qc9 WAFER SUMMARY table (#1~#25)
-      for (let w=1; w<=25; w++) {
-        const key = String(w).padStart(2,'0');
-        row[`#${w}`] = waferYields[key]!==undefined ? waferYields[key] : '';
+  // Read + parse the lots 8 at a time (hides file-read latency, e.g. OneDrive); cached lots return at once
+  const results = new Array(keys.length);
+  let next = 0, done = 0;
+  const worker = async () => {
+    while (next < keys.length) {
+      const i = next++;
+      try { results[i] = { ok: true, ...(await ulldParseLot(keys[i])) }; }
+      catch (err) { results[i] = { ok: false, err }; }
+      done++;
+      if (done % 10 === 0 || done === keys.length) {
+        bar.style.width = Math.round(done / keys.length * 100) + '%';
+        msg.textContent = `Reading logs ${done}/${keys.length} ...`;
       }
-      ulldData.push(row);
-      ulldRawRows.push(row);
-      ulldLog(`✓ ${lot}  [${partNo3}]  RUN ON: ${runOn}  Yield: ${yieldPct}%`);
-    } catch(err) { ulldLog(`✗ ${lot}: ${err.message}`); }
-    done++;
-    bar.style.width = Math.round(done/keys.length*100)+'%';
-    msg.textContent = `${lot} (${done}/${keys.length})`;
-  }
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(8, keys.length) }, worker));
+
+  // Build the rows in lot order (same output as before)
+  const logLines = [];
+  keys.forEach((lot, i) => {
+    const res = results[i];
+    if (!res.ok) { logLines.push(`✗ ${lot}: ${res.err.message}`); return; }
+    let runOn='', yieldPct='', partNo3='', waferYields={}, avgs={};
+    if (res.q)  { runOn=res.q.runOn; yieldPct=res.q.yieldPct; partNo3=res.q.partNo3; waferYields=res.q.waferYields||{}; }
+    if (res.rr) { avgs=res.rr.avgs; }
+    const row = { Lot_No: lot, RUN_ON: runOn, 'Yield(%)': yieldPct!=='' ? parseFloat(yieldPct) : '', 'Part No': partNo3 };
+    ULLD_PARAMS.forEach(p => { row[p] = avgs[p]!==undefined&&avgs[p]!=='' ? avgs[p] : ''; });
+    // Per-wafer yield from qc9 WAFER SUMMARY table (#1~#25)
+    for (let w=1; w<=25; w++) {
+      const key = String(w).padStart(2,'0');
+      row[`#${w}`] = waferYields[key]!==undefined ? waferYields[key] : '';
+    }
+    ulldData.push(row);
+    ulldRawRows.push(row);
+    logLines.push(`✓ ${lot}  [${partNo3}]  RUN ON: ${runOn}  Yield: ${yieldPct}%`);
+  });
+  ulldLogMany(logLines);
 
   prog.style.display = 'none';
   btn.textContent = '⚙ Process & Load Chart Data';
@@ -12868,7 +13673,7 @@ document.getElementById('ulldBtnGenerate').addEventListener('click', function() 
       const yVal = parseFloat(yRaw);
       if (isNaN(yVal)) return null;
       if (isTimeX) {
-        const dateSrc = xMode === 'Test_Date' ? (ulldTestDateMap[m['Lot_No']] || '') : m['RUN_ON'];
+        const dateSrc = xMode === 'Test_Date' ? (ulldTestDateMap[m['Lot_No']] || m['Test Date'] || '') : m['RUN_ON'];   // fall back to the summary's own Test Date column
         const xDate = ulldParseDate(dateSrc);
         if (!xDate) return null;
         if (ulldRunOnFrom && xDate < ulldRunOnFrom) return null;
@@ -12938,6 +13743,9 @@ document.getElementById('ulldBtnGenerate').addEventListener('click', function() 
       type:'line', borderColor:'red', borderDash:[5,5], pointRadius:0, fill:false, tension:0 });
   }
 
+  { const maDays = watMaDays('ulldMaToggle', 'ulldMaSelect');
+    if (maDays && isTimeX) ulldLog(`Moving average ${maDays}d: ${watAddMovingAverage(datasets, maDays)} line(s)`);
+    else if (maDays) ulldLog('Moving average needs a timeline X axis (RUN ON / Test Date) - skipped.'); }
   document.getElementById('ulldChartTitle').textContent = `ULLD WAT — ${yLabel}`;
   ulldRenderChart(datasets, yLabel, isTimeX, isYield, xMode);
 });
